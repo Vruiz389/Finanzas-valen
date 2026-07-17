@@ -1,0 +1,6 @@
+{
+  "name": "Finanzas+",
+  "description": "Una aplicación moderna de control de gastos personales con escaneo inteligente de tickets por IA, bolsillos de ahorro, control de facturas e informes mensuales en PDF.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
