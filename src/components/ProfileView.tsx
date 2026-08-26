@@ -1,10 +1,77 @@
-import React, { useState } from "react";
-import { User, Wallet, ShieldCheck, DollarSign, Edit, Check, Settings, Sparkles, LogOut, RefreshCw, BookOpen, Share2, Shield, Gift, Target, Info, Moon, Sun, Lock, Download, Trash2, Smartphone, Fingerprint, Type, ArrowLeft, Mail, Flame, Award, Zap, CheckCircle2, Search } from "lucide-react";
+import React, { useState, useRef } from "react";
+import { User, Wallet, ShieldCheck, DollarSign, Edit, Check, Settings, Sparkles, LogOut, RefreshCw, BookOpen, Share2, Shield, Gift, Target, Info, Moon, Sun, Lock, Download, Trash2, Smartphone, Fingerprint, Type, ArrowLeft, Mail, Flame, Award, Zap, CheckCircle2, Search, Camera, Upload, Image as ImageIcon, Smile, Palette, X, Scale, FileText, ExternalLink, AlertTriangle, AlertOctagon } from "lucide-react";
 import { AppSettings, ALL_CURRENCIES, Movement } from "../types";
 import { db } from "../db";
+import { logout } from "../lib/auth";
 import { formatCurrency } from "../utils";
 import { motion, AnimatePresence } from "motion/react";
 import { PremiumModal } from "./PremiumModal";
+import { LegalModal, LegalDocType } from "./LegalModal";
+
+// Helper to compute initials from username
+const getInitials = (name: string) => {
+  const parts = (name || "").trim().split(/\s+/);
+  if (parts.length >= 2 && parts[0] && parts[1]) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return (name?.[0] || "U").toUpperCase();
+};
+
+// Client-side image compressor to ensure lightweight storage
+const compressAndCropAvatar = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new window.Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const size = 280;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(e.target?.result as string);
+          return;
+        }
+
+        // Center crop square
+        const minDim = Math.min(img.width, img.height);
+        const startX = (img.width - minDim) / 2;
+        const startY = (img.height - minDim) / 2;
+
+        ctx.drawImage(img, startX, startY, minDim, minDim, 0, 0, size, size);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
+        resolve(dataUrl);
+      };
+      img.onerror = () => reject(new Error("No se pudo procesar la imagen"));
+      img.src = e.target?.result as string;
+    };
+    reader.onerror = () => reject(new Error("Error al leer el archivo"));
+    reader.readAsDataURL(file);
+  });
+};
+
+const PRESET_AVATARS = [
+  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&auto=format&fit=crop&q=80",
+  "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=240&auto=format&fit=crop&q=80",
+  "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=240&auto=format&fit=crop&q=80",
+  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&auto=format&fit=crop&q=80",
+  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&auto=format&fit=crop&q=80",
+  "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=240&auto=format&fit=crop&q=80"
+];
+
+const PRESET_EMOJIS = ["🦊", "🚀", "💎", "🌸", "⚡", "🥑", "👑", "🦄", "🐱", "🦁", "🌟", "🍕", "🎯", "💸", "☕", "🔥"];
+
+const COLOR_GRADIENTS = [
+  { id: "violet", label: "Violeta Finanzas", class: "bg-gradient-to-tr from-[#6B4EF9] to-[#8C6FF7]" },
+  { id: "ocean", label: "Azul Océano", class: "bg-gradient-to-tr from-[#3B82F6] to-[#60A5FA]" },
+  { id: "emerald", label: "Verde Esmeralda", class: "bg-gradient-to-tr from-[#10B981] to-[#34D399]" },
+  { id: "amber", label: "Ámbar Dorado", class: "bg-gradient-to-tr from-[#F59E0B] to-[#FBBF24]" },
+  { id: "rose", label: "Rosa Neón", class: "bg-gradient-to-tr from-[#EC4899] to-[#F472B6]" },
+  { id: "coral", label: "Rojo Coral", class: "bg-gradient-to-tr from-[#EF4444] to-[#F87171]" },
+  { id: "cyan", label: "Cian Turquesa", class: "bg-gradient-to-tr from-[#06B6D4] to-[#22D3EE]" },
+  { id: "dark", label: "Gris Grafito", class: "bg-gradient-to-tr from-[#1E293B] to-[#475569]" },
+];
 
 interface ProfileViewProps {
   settings: AppSettings;
@@ -13,6 +80,7 @@ interface ProfileViewProps {
   onSignOut: () => void;
   showToast?: (message: string, type?: "success" | "error") => void;
   onOpenTutorial?: () => void;
+  onBack?: () => void;
 }
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
@@ -22,6 +90,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onSignOut,
   showToast,
   onOpenTutorial,
+  onBack,
 }) => {
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const isPremium = settings.isPremium || false;
@@ -33,10 +102,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [tempName, setTempName] = useState(settings.userName);
 
   // Avatar editing states
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isEditingAvatar, setIsEditingAvatar] = useState(false);
   const [avatarType, setAvatarType] = useState<"initials" | "emoji" | "image">(settings.avatarType || "initials");
   const [avatarValue, setAvatarValue] = useState(settings.avatarValue || "");
-  const [avatarColor, setAvatarColor] = useState(settings.avatarColor || "bg-gradient-to-br from-violet-400 to-indigo-500");
+  const [avatarColor, setAvatarColor] = useState(settings.avatarColor || "bg-gradient-to-tr from-[#6B4EF9] to-[#8C6FF7]");
 
   // Pending currency for conversion selection
   const [pendingCurrencyCode, setPendingCurrencyCode] = useState<string | null>(null);
@@ -49,6 +119,19 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   // About Screen state
   const [showAboutScreen, setShowAboutScreen] = useState(false);
+
+  // Delete All Data Confirmation Modal state
+  const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
+  const [isDeletingData, setIsDeletingData] = useState(false);
+
+  // Legal Modal state
+  const [legalModalOpen, setLegalModalOpen] = useState(false);
+  const [legalModalDoc, setLegalModalDoc] = useState<LegalDocType>("terms");
+
+  const handleOpenLegal = (doc: LegalDocType) => {
+    setLegalModalDoc(doc);
+    setLegalModalOpen(true);
+  };
 
   // Gamification states
   const [selectedMilestone, setSelectedMilestone] = useState<number>(1); // Default to milestone index 1 (Ahorrador Constante) or 0 (Principiante)
@@ -158,33 +241,84 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   };
 
   const handleDeleteAllData = () => {
-    if (window.confirm("¿Estás seguro de que quieres borrar TODOS tus datos? Esta acción no se puede deshacer.")) {
+    setShowDeleteConfirmModal(true);
+  };
+
+  const handleConfirmDeleteAll = async () => {
+    setIsDeletingData(true);
+    try {
+      // 1. Wipe local databases, storage, settings, photos, users, custom categories, pockets, debts, etc.
+      db.deleteAllData();
+      
+      // 2. Clear any active auth sessions
+      await logout();
+
+      // 3. Clear all browser session data and caches
+      try {
+        sessionStorage.clear();
+        localStorage.clear();
+      } catch (err) {
+        console.warn("Storage clear error:", err);
+      }
+
+      setShowDeleteConfirmModal(false);
+      setIsDeletingData(false);
+
+      if (showToast) {
+        showToast("Cuenta, fotos, registros y datos eliminados correctamente", "success");
+      }
+
+      // 4. Return immediately to the login / welcome screen
+      onSignOut();
+    } catch (error) {
+      console.error("Error al eliminar todos los datos:", error);
+      setIsDeletingData(false);
+      setShowDeleteConfirmModal(false);
       db.deleteAllData();
       onSignOut();
     }
   };
 
   const handleSaveAvatar = () => {
-    onUpdateSettings({
+    const finalValue = avatarType === "initials"
+      ? (avatarValue.trim().toUpperCase() || getInitials(settings.userName))
+      : avatarValue;
+
+    const updatedSettings: AppSettings = {
       ...settings,
       avatarType,
-      avatarValue,
+      avatarValue: finalValue,
       avatarColor,
-    });
+    };
+    onUpdateSettings(updatedSettings);
+    db.saveSettings(updatedSettings);
+    window.dispatchEvent(new Event("storage_db_update"));
     setIsEditingAvatar(false);
+    if (showToast) {
+      showToast(avatarType === "image" ? "¡Foto de perfil guardada con éxito!" : "¡Avatar actualizado con éxito!", "success");
+    }
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const base64 = event.target?.result as string;
-      setAvatarValue(base64);
+    try {
+      const compressed = await compressAndCropAvatar(file);
+      setAvatarValue(compressed);
       setAvatarType("image");
-    };
-    reader.readAsDataURL(file);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+      if (showToast) {
+        showToast("Foto cargada. Presiona 'Guardar Avatar' para aplicar.", "success");
+      }
+    } catch (err) {
+      console.error("Error al procesar avatar:", err);
+      if (showToast) {
+        showToast("No se pudo procesar la imagen seleccionada", "error");
+      }
+    }
   };
 
   const handleShareApp = () => {
@@ -292,11 +426,27 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
           <div className="w-full border-t border-slate-100 dark:border-white/5 my-2" />
 
-          {/* Dummy links */}
-          <div className="flex gap-4 text-xs font-bold text-[#6C4CF1]">
-            <button className="hover:underline">Términos y condiciones</button>
+          {/* Legal and Privacy links */}
+          <div className="flex flex-wrap justify-center items-center gap-3 text-xs font-extrabold text-[#6C4CF1] dark:text-[#A78BFA]">
+            <button
+              type="button"
+              onClick={() => handleOpenLegal("terms")}
+              className="hover:underline flex items-center gap-1 active:scale-95 transition"
+              id="about-terms-btn"
+            >
+              <Scale className="w-3.5 h-3.5" />
+              <span>Términos y condiciones</span>
+            </button>
             <span className="text-[#EDE7FC] dark:text-white/10">•</span>
-            <button className="hover:underline">Aviso de privacidad</button>
+            <button
+              type="button"
+              onClick={() => handleOpenLegal("privacy")}
+              className="hover:underline flex items-center gap-1 active:scale-95 transition"
+              id="about-privacy-btn"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Aviso de privacidad (Ley 1581)</span>
+            </button>
           </div>
         </div>
 
@@ -304,6 +454,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="text-center text-[10px] text-[#7A7191] dark:text-[#A89FBF] font-medium pt-4">
           © 2026 Valentina Ruiz. Todos los derechos reservados.
         </div>
+
+        {/* Legal Modal Component */}
+        <LegalModal
+          isOpen={legalModalOpen}
+          onClose={() => setLegalModalOpen(false)}
+          initialDoc={legalModalDoc}
+        />
       </motion.div>
     );
   }
@@ -311,9 +468,23 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   return (
     <div className="flex flex-col space-y-6 pb-24 font-plus" id="profile-view-container">
       {/* Header */}
-      <div className="flex flex-col">
-        <h2 className="text-xl font-extrabold text-[#1D1533] dark:text-white font-plus title-underline">Mi Perfil</h2>
-        <span className="text-xs text-[#7A7191] dark:text-[#A89FBF] mt-1 font-medium">Gestiona tu identidad y preferencias</span>
+      <div className="flex items-center space-x-3">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="w-10 h-10 bg-white dark:bg-[#1E182D] border border-[#EDE7FC] dark:border-[#2D2442] rounded-full flex items-center justify-center shadow-sm text-[#6C4CF1] active:scale-95 transition shrink-0 cursor-pointer"
+            id="profile-header-back-btn"
+            title="Volver a Inicio"
+            aria-label="Volver a Inicio"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+        )}
+        <div className="flex flex-col">
+          <h2 className="text-xl font-extrabold text-[#1D1533] dark:text-white font-plus title-underline">Mi Perfil</h2>
+          <span className="text-xs text-[#7A7191] dark:text-[#A89FBF] mt-1 font-medium">Gestiona tu identidad y preferencias</span>
+        </div>
       </div>
 
       <PremiumModal isOpen={showPremiumModal} onClose={() => setShowPremiumModal(false)} showToast={showToast} />
@@ -325,131 +496,363 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <Sparkles className="w-5 h-5 animate-pulse" />
         </div>
 
-        <div className="flex items-center">
-          {/* Avatar Rendering */}
-          <div
-            className={`w-16 h-16 rounded-full flex items-center justify-center text-white font-black text-2xl shadow-[0_4px_14px_rgba(108,76,241,0.25)] border-2 border-white relative cursor-pointer group shrink-0 ${settings.avatarType !== "image" ? (settings.avatarColor || "bg-gradient-to-br from-violet-400 to-indigo-500") : "bg-white"}`}
-            onClick={() => setIsEditingAvatar(!isEditingAvatar)}
-            id="profile-avatar-big"
-          >
-            {settings.avatarType === "image" && settings.avatarValue ? (
-              <img src={settings.avatarValue} className="w-full h-full rounded-full object-cover" alt="Avatar" />
-            ) : settings.avatarType === "emoji" && settings.avatarValue ? (
-              <span className="text-3xl">{settings.avatarValue}</span>
-            ) : (
-              "<3"
-            )}
-            
-            <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-              <Edit className="w-4 h-4 text-white" />
+        <div className="flex items-center justify-between">
+          <div className="flex items-center">
+            {/* Avatar Rendering */}
+            <div
+              className={`w-16 h-16 rounded-full flex items-center justify-center text-white font-black text-2xl shadow-[0_4px_14px_rgba(108,76,241,0.25)] border-2 border-white dark:border-white/20 relative cursor-pointer group shrink-0 overflow-hidden ${settings.avatarType !== "image" ? (settings.avatarColor || "bg-gradient-to-tr from-[#6B4EF9] to-[#8C6FF7]") : "bg-white"}`}
+              onClick={() => {
+                setAvatarType(settings.avatarType || "initials");
+                setAvatarValue(settings.avatarValue || (settings.avatarType === "initials" ? getInitials(settings.userName) : ""));
+                setAvatarColor(settings.avatarColor || "bg-gradient-to-tr from-[#6B4EF9] to-[#8C6FF7]");
+                setIsEditingAvatar(!isEditingAvatar);
+              }}
+              id="profile-avatar-big"
+              title="Toca para cambiar tu foto de perfil o avatar"
+            >
+              {settings.avatarType === "image" && settings.avatarValue ? (
+                <img src={settings.avatarValue} className="w-full h-full rounded-full object-cover" alt="Avatar" />
+              ) : settings.avatarType === "emoji" && settings.avatarValue ? (
+                <span className="text-3xl">{settings.avatarValue}</span>
+              ) : (
+                <span className="text-xl font-black tracking-wide text-white">
+                  {(settings.avatarType === "initials" && settings.avatarValue?.trim()) || getInitials(settings.userName)}
+                </span>
+              )}
+              
+              <div className="absolute inset-0 bg-black/40 rounded-full flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <Camera className="w-4 h-4 text-white" />
+                <span className="text-[8px] font-bold text-white mt-0.5">Editar</span>
+              </div>
             </div>
-          </div>
 
-          {/* Name input/label and info */}
-          <div className="flex-1 ml-4 flex flex-col text-left justify-center">
-            {isEditingName ? (
-              <div className="flex items-center space-x-2">
-                <input
-                  type="text"
-                  value={tempName}
-                  maxLength={22}
-                  onChange={(e) => setTempName(e.target.value)}
-                  className="bg-slate-50 dark:bg-[#251D38] border border-[#EDE7FC] dark:border-[#2D2442] text-sm font-extrabold text-[#1D1533] dark:text-white px-2.5 py-1 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-[#6C4CF1] w-40"
-                />
+            {/* Name input/label and info */}
+            <div className="flex-1 ml-4 flex flex-col text-left justify-center">
+              {isEditingName ? (
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="text"
+                    value={tempName}
+                    maxLength={22}
+                    onChange={(e) => setTempName(e.target.value)}
+                    className="bg-slate-50 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-sm font-extrabold text-slate-900 dark:text-white px-2.5 py-1 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-[#6B4EF9] w-40"
+                  />
+                  <button
+                    onClick={handleSaveName}
+                    className="p-1.5 bg-emerald-500 text-white rounded-xl active:scale-95 transition"
+                  >
+                    <Check className="w-3.5 h-3.5 stroke-[3.5px]" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center space-x-1.5">
+                  <h3 className="text-lg font-black text-slate-900 dark:text-white leading-tight font-plus">{settings.userName}</h3>
+                  <button
+                    onClick={() => {
+                      setTempName(settings.userName);
+                      setIsEditingName(true);
+                    }}
+                    className="p-1 text-slate-400 dark:text-[#9B96B0] hover:text-[#6B4EF9] dark:hover:text-[#8C6FF7] transition-colors"
+                    title="Editar nombre"
+                  >
+                    <Edit className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+              <div className="flex items-center gap-2 mt-1">
                 <button
-                  onClick={handleSaveName}
-                  className="p-1.5 bg-emerald-500 text-white rounded-xl active:scale-95 transition"
-                >
-                  <Check className="w-3.5 h-3.5 stroke-[3.5px]" />
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center space-x-1.5">
-                <h3 className="text-lg font-black text-[#1D1533] dark:text-white leading-tight font-plus title-underline">{settings.userName}</h3>
-                <button
+                  type="button"
                   onClick={() => {
-                    setTempName(settings.userName);
-                    setIsEditingName(true);
+                    setAvatarType(settings.avatarType || "initials");
+                    setAvatarValue(settings.avatarValue || (settings.avatarType === "initials" ? getInitials(settings.userName) : ""));
+                    setAvatarColor(settings.avatarColor || "bg-gradient-to-tr from-[#6B4EF9] to-[#8C6FF7]");
+                    setIsEditingAvatar(true);
                   }}
-                  className="p-1 text-[#A89FBF] hover:text-[#6C4CF1] transition-colors"
-                  title="Editar nombre"
+                  className="text-[10px] font-bold text-[#6B4EF9] dark:text-[#8C6FF7] hover:underline flex items-center gap-1"
                 >
-                  <Edit className="w-3.5 h-3.5" />
+                  <Camera className="w-3 h-3" />
+                  <span>Cambiar foto</span>
                 </button>
+                <span className="text-[9px] font-semibold text-slate-400 dark:text-[#9B96B0]">
+                  • Miembro activo
+                </span>
               </div>
-            )}
-            <span className="text-[9px] font-black tracking-wider text-[#A89FBF] uppercase mt-1">
-              Miembro desde Julio 2026
-            </span>
+            </div>
           </div>
         </div>
 
-        {isEditingAvatar && (
-          <div className="w-full bg-slate-50 dark:bg-[#251D38] border border-[#EDE7FC] dark:border-[#2D2442] rounded-2xl p-4 mt-4 flex flex-col space-y-4 animate-fade-in z-10">
-            <div className="flex justify-between items-center text-xs font-bold text-[#1D1533] dark:text-white">
-              Personaliza tu Avatar
-              <button onClick={() => setIsEditingAvatar(false)} className="text-slate-400 hover:text-red-500">✕</button>
-            </div>
-            
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                onClick={() => setAvatarType("initials")}
-                className={`p-2 rounded-xl text-[10px] font-bold flex flex-col items-center justify-center gap-1 border ${avatarType === "initials" ? "border-[#6C4CF1] bg-[#EDE7FC] text-[#6C4CF1]" : "border-slate-200 text-slate-500 dark:border-[#2D2442] dark:text-slate-400"}`}
-              >
-                <Type className="w-4 h-4" /> Iniciales
-              </button>
-              <button
-                onClick={() => setAvatarType("emoji")}
-                className={`p-2 rounded-xl text-[10px] font-bold flex flex-col items-center justify-center gap-1 border ${avatarType === "emoji" ? "border-[#6C4CF1] bg-[#EDE7FC] text-[#6C4CF1]" : "border-slate-200 text-slate-500 dark:border-[#2D2442] dark:text-slate-400"}`}
-              >
-                😊 Emoji
-              </button>
-              <label
-                className={`p-2 rounded-xl text-[10px] font-bold flex flex-col items-center justify-center gap-1 border cursor-pointer ${avatarType === "image" ? "border-[#6C4CF1] bg-[#EDE7FC] text-[#6C4CF1]" : "border-slate-200 text-slate-500 dark:border-[#2D2442] dark:text-slate-400"}`}
-              >
-                <User className="w-4 h-4" /> Foto
-                <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
-              </label>
-            </div>
-
-            {avatarType === "emoji" && (
-              <input
-                type="text"
-                placeholder="Pega un emoji aquí"
-                value={avatarValue}
-                onChange={(e) => setAvatarValue(e.target.value)}
-                className="w-full bg-white dark:bg-[#1E182D] border border-slate-200 dark:border-[#2D2442] rounded-xl px-3 py-2 text-center text-xl"
-                maxLength={2}
-              />
-            )}
-
-            {avatarType !== "image" && (
-              <div className="flex gap-2 justify-center">
-                {[
-                  "bg-[#6C4CF1]",
-                  "bg-gradient-to-br from-violet-400 to-indigo-500",
-                  "bg-gradient-to-br from-emerald-400 to-teal-500",
-                  "bg-gradient-to-br from-rose-400 to-red-500",
-                  "bg-gradient-to-br from-amber-400 to-orange-500",
-                  "bg-gradient-to-br from-sky-400 to-blue-500"
-                ].map(color => (
-                  <button
-                    key={color}
-                    onClick={() => setAvatarColor(color)}
-                    className={`w-8 h-8 rounded-full ${color} ${avatarColor === color ? "ring-2 ring-offset-2 ring-slate-800" : ""}`}
-                  />
-                ))}
-              </div>
-            )}
-
-            <button
-              onClick={handleSaveAvatar}
-              className="w-full py-2 bg-[#6C4CF1] text-white rounded-xl text-xs font-bold shadow-sm"
+        {/* Avatar Customization Expanded Accordion */}
+        <AnimatePresence>
+          {isEditingAvatar && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="w-full bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 mt-4 flex flex-col space-y-4 overflow-hidden z-10"
+              id="avatar-customizer-panel"
             >
-              Guardar Avatar
-            </button>
-          </div>
-        )}
+              <div className="flex justify-between items-center text-xs font-black text-slate-900 dark:text-white">
+                <div className="flex items-center gap-1.5">
+                  <Palette className="w-4 h-4 text-[#6B4EF9] dark:text-[#8C6FF7]" />
+                  <span>Personalizar Foto & Avatar</span>
+                </div>
+                <button
+                  onClick={() => setIsEditingAvatar(false)}
+                  className="w-6 h-6 rounded-full bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-300 dark:hover:bg-white/20 transition text-xs"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* Live Preview Display */}
+              <div className="flex flex-col items-center justify-center py-2 bg-white dark:bg-white/[0.03] rounded-2xl border border-slate-200/60 dark:border-white/[0.06] p-3">
+                <span className="text-[10px] font-bold text-slate-400 dark:text-[#9B96B0] uppercase tracking-wider mb-2">
+                  Vista Previa en Vivo
+                </span>
+                <div
+                  className={`w-20 h-20 rounded-full flex items-center justify-center text-white font-black text-3xl shadow-lg border-2 border-white dark:border-white/20 overflow-hidden relative ${avatarType !== "image" ? avatarColor : "bg-white"}`}
+                >
+                  {avatarType === "image" && avatarValue ? (
+                    <img src={avatarValue} className="w-full h-full object-cover" alt="Vista previa avatar" />
+                  ) : avatarType === "emoji" && avatarValue ? (
+                    <span className="text-4xl">{avatarValue}</span>
+                  ) : (
+                    <span className="text-2xl font-black text-white tracking-wider">
+                      {avatarValue.trim() || getInitials(settings.userName)}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Mode Selector Tabs */}
+              <div className="grid grid-cols-3 gap-1.5 bg-slate-200/60 dark:bg-white/[0.06] p-1 rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAvatarType("image");
+                  }}
+                  className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${avatarType === "image" ? "bg-white dark:bg-[#1C172C] text-[#6B4EF9] dark:text-[#8C6FF7] shadow-xs" : "text-slate-600 dark:text-[#9B96B0] hover:text-slate-900 dark:hover:text-white"}`}
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>Foto</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAvatarType("initials");
+                    if (!avatarValue || avatarType === "image") {
+                      setAvatarValue(getInitials(settings.userName));
+                    }
+                  }}
+                  className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${avatarType === "initials" ? "bg-white dark:bg-[#1C172C] text-[#6B4EF9] dark:text-[#8C6FF7] shadow-xs" : "text-slate-600 dark:text-[#9B96B0] hover:text-slate-900 dark:hover:text-white"}`}
+                >
+                  <Type className="w-3.5 h-3.5" />
+                  <span>Iniciales</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAvatarType("emoji");
+                    if (!avatarValue || avatarType === "image" || avatarValue.length > 2) {
+                      setAvatarValue("🚀");
+                    }
+                  }}
+                  className={`py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${avatarType === "emoji" ? "bg-white dark:bg-[#1C172C] text-[#6B4EF9] dark:text-[#8C6FF7] shadow-xs" : "text-slate-600 dark:text-[#9B96B0] hover:text-slate-900 dark:hover:text-white"}`}
+                >
+                  <Smile className="w-3.5 h-3.5" />
+                  <span>Emoji</span>
+                </button>
+              </div>
+
+              {/* TAB 1: Foto */}
+              {avatarType === "image" && (
+                <div className="flex flex-col space-y-3">
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleImageUpload}
+                  />
+
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex-1 py-3 px-3 rounded-xl border-2 border-dashed border-[#6B4EF9]/40 hover:border-[#6B4EF9] bg-[#6B4EF9]/5 dark:bg-[#6B4EF9]/10 text-[#6B4EF9] dark:text-[#8C6FF7] text-xs font-bold flex items-center justify-center gap-2 transition active:scale-98"
+                    >
+                      <Upload className="w-4 h-4 shrink-0" />
+                      <span>{avatarValue ? "Cambiar foto de galería" : "Subir foto desde tu dispositivo"}</span>
+                    </button>
+
+                    {avatarValue && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAvatarType("initials");
+                          setAvatarValue(getInitials(settings.userName));
+                        }}
+                        className="py-3 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition"
+                        title="Quitar foto y usar iniciales"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Preset Avatars */}
+                  <div className="flex flex-col space-y-1.5 pt-1">
+                    <span className="text-[10px] font-bold text-slate-500 dark:text-[#9B96B0] uppercase tracking-wider">
+                      O elige un avatar de muestra
+                    </span>
+                    <div className="grid grid-cols-6 gap-2">
+                      {PRESET_AVATARS.map((url, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => {
+                            setAvatarValue(url);
+                            setAvatarType("image");
+                          }}
+                          className={`w-11 h-11 rounded-full overflow-hidden border-2 transition-all hover:scale-105 active:scale-95 ${avatarValue === url ? "border-[#6B4EF9] ring-2 ring-[#6B4EF9]/40 scale-105" : "border-slate-200 dark:border-white/10 opacity-80 hover:opacity-100"}`}
+                        >
+                          <img src={url} alt={`Preset ${idx + 1}`} className="w-full h-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: Iniciales */}
+              {avatarType === "initials" && (
+                <div className="flex flex-col space-y-3">
+                  <div className="flex flex-col space-y-1">
+                    <label className="text-[10px] font-bold text-slate-500 dark:text-[#9B96B0] uppercase tracking-wider">
+                      Escribe tus iniciales
+                    </label>
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="text"
+                        value={avatarValue}
+                        placeholder={getInitials(settings.userName)}
+                        maxLength={3}
+                        onChange={(e) => setAvatarValue(e.target.value.toUpperCase())}
+                        className="w-24 bg-white dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 rounded-xl px-3 py-2 text-center text-base font-black text-slate-900 dark:text-white uppercase tracking-widest focus:outline-hidden focus:ring-1 focus:ring-[#6B4EF9]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setAvatarValue(getInitials(settings.userName))}
+                        className="flex-1 py-2 px-3 rounded-xl bg-slate-200/70 dark:bg-white/[0.06] hover:bg-slate-300 dark:hover:bg-white/10 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition text-center"
+                      >
+                        Iniciales de mi nombre ({getInitials(settings.userName)})
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Gradient Color Selector */}
+                  <div className="flex flex-col space-y-1.5">
+                    <label className="text-[10px] font-bold text-slate-500 dark:text-[#9B96B0] uppercase tracking-wider">
+                      Color de fondo
+                    </label>
+                    <div className="grid grid-cols-4 gap-2">
+                      {COLOR_GRADIENTS.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => setAvatarColor(c.class)}
+                          className={`h-9 rounded-xl ${c.class} flex items-center justify-center shadow-xs transition-transform active:scale-95 ${avatarColor === c.class ? "ring-2 ring-offset-2 ring-slate-800 dark:ring-white scale-105" : "opacity-85 hover:opacity-100"}`}
+                          title={c.label}
+                        >
+                          {avatarColor === c.class && <Check className="w-4 h-4 text-white drop-shadow-sm" />}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: Emoji */}
+              {avatarType === "emoji" && (
+                <div className="flex flex-col space-y-3">
+                  <div className="flex flex-col space-y-1">
+                    <label className="text-[10px] font-bold text-slate-500 dark:text-[#9B96B0] uppercase tracking-wider">
+                      Escribe o pega un emoji
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Ej. 🚀, 🦊, 🌸"
+                      value={avatarValue}
+                      onChange={(e) => setAvatarValue(e.target.value)}
+                      className="w-full bg-white dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 rounded-xl px-3 py-2 text-center text-2xl focus:outline-hidden focus:ring-1 focus:ring-[#6B4EF9]"
+                      maxLength={4}
+                    />
+                  </div>
+
+                  {/* Preset Emojis */}
+                  <div className="flex flex-col space-y-1.5">
+                    <label className="text-[10px] font-bold text-slate-500 dark:text-[#9B96B0] uppercase tracking-wider">
+                      Emojis populares
+                    </label>
+                    <div className="grid grid-cols-8 gap-1.5 bg-white dark:bg-white/[0.03] p-2 rounded-xl border border-slate-200/60 dark:border-white/[0.06]">
+                      {PRESET_EMOJIS.map((emoji) => (
+                        <button
+                          key={emoji}
+                          type="button"
+                          onClick={() => setAvatarValue(emoji)}
+                          className={`text-xl p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 transition active:scale-90 ${avatarValue === emoji ? "bg-[#6B4EF9]/10 ring-1 ring-[#6B4EF9]" : ""}`}
+                        >
+                          {emoji}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Gradient Color Selector */}
+                  <div className="flex flex-col space-y-1.5">
+                    <label className="text-[10px] font-bold text-slate-500 dark:text-[#9B96B0] uppercase tracking-wider">
+                      Color de fondo
+                    </label>
+                    <div className="grid grid-cols-4 gap-2">
+                      {COLOR_GRADIENTS.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => setAvatarColor(c.class)}
+                          className={`h-9 rounded-xl ${c.class} flex items-center justify-center shadow-xs transition-transform active:scale-95 ${avatarColor === c.class ? "ring-2 ring-offset-2 ring-slate-800 dark:ring-white scale-105" : "opacity-85 hover:opacity-100"}`}
+                          title={c.label}
+                        >
+                          {avatarColor === c.class && <Check className="w-4 h-4 text-white drop-shadow-sm" />}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Action Buttons */}
+              <div className="flex items-center gap-2 pt-2 border-t border-slate-200/60 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setIsEditingAvatar(false)}
+                  className="flex-1 py-2.5 bg-slate-200/70 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-300 dark:hover:bg-white/10 transition"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveAvatar}
+                  className="flex-1 py-2.5 bg-gradient-to-tr from-[#6B4EF9] to-[#8C6FF7] text-white rounded-xl text-xs font-extrabold shadow-md hover:opacity-95 transition flex items-center justify-center gap-1.5"
+                  id="save-avatar-btn"
+                >
+                  <Check className="w-4 h-4" />
+                  <span>Guardar Avatar</span>
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Divider */}
         <div className="w-full border-t border-slate-100 dark:border-white/5 my-4" />
@@ -761,6 +1164,36 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   />
                 </button>
               </div>
+
+              {/* Términos y Condiciones */}
+              <button
+                onClick={() => handleOpenLegal("terms")}
+                className="w-full flex justify-between items-center pt-2 group"
+                id="profile-legal-terms-row"
+              >
+                <div className="flex flex-col items-start text-left">
+                  <span className="text-xs font-bold text-[#1D1533] dark:text-white group-hover:text-[#6C4CF1] transition-colors flex items-center gap-1.5">
+                    <Scale className="w-3.5 h-3.5 text-[#6C4CF1]" /> Términos y Condiciones de Uso
+                  </span>
+                  <span className="text-[9px] text-[#7A7191] dark:text-[#A89FBF]">Marco regulatorio, licencias y naturaleza del servicio</span>
+                </div>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#6C4CF1]" />
+              </button>
+
+              {/* Aviso de Privacidad y Habeas Data */}
+              <button
+                onClick={() => handleOpenLegal("privacy")}
+                className="w-full flex justify-between items-center pt-1 group"
+                id="profile-legal-privacy-row"
+              >
+                <div className="flex flex-col items-start text-left">
+                  <span className="text-xs font-bold text-[#1D1533] dark:text-white group-hover:text-[#6C4CF1] transition-colors flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" /> Política de Privacidad & Habeas Data
+                  </span>
+                  <span className="text-[9px] text-[#7A7191] dark:text-[#A89FBF]">Ley 1581 de 2012, derechos y tratamiento de datos</span>
+                </div>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#6C4CF1]" />
+              </button>
 
               {/* Exportar datos */}
               <button
@@ -1856,7 +2289,125 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </motion.div>
           </motion.div>
         )}
+
+        {/* Delete All Data & Account Confirmation Modal */}
+        {showDeleteConfirmModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 z-50 font-plus"
+            id="delete-confirm-modal-overlay"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !isDeletingData) {
+                setShowDeleteConfirmModal(false);
+              }
+            }}
+          >
+            <motion.div
+              initial={{ scale: 0.92, y: 20, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.92, y: 20, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 350, damping: 25 }}
+              className="bg-white dark:bg-[#1E182D] rounded-3xl w-full max-w-sm p-6 shadow-2xl border border-red-200 dark:border-red-900/40 flex flex-col space-y-4 text-center max-h-[90vh] overflow-y-auto"
+              id="delete-confirm-modal"
+            >
+              {/* Pulsing Danger Icon */}
+              <div className="relative mx-auto flex items-center justify-center">
+                <div className="w-14 h-14 rounded-full bg-red-100 dark:bg-red-950/40 text-red-600 flex items-center justify-center shadow-inner">
+                  <AlertTriangle className="w-7 h-7 animate-pulse" />
+                </div>
+                <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center text-xs font-bold shadow-md">
+                  <Trash2 className="w-3.5 h-3.5" />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-lg font-black text-red-600 dark:text-red-400">
+                  ¿Estás seguro de eso?
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-300 font-semibold leading-snug">
+                  Recuerda que perderás <span className="text-red-600 dark:text-red-400 font-black underline">absolutamente todo</span>:
+                </p>
+              </div>
+
+              {/* Breakdown of what will be wiped */}
+              <div className="bg-red-50/80 dark:bg-red-950/30 border border-red-100 dark:border-red-900/50 rounded-2xl p-3.5 text-left space-y-2">
+                <div className="flex items-start space-x-2 text-[11px] text-slate-700 dark:text-slate-200 font-medium">
+                  <span className="text-red-500 font-bold shrink-0">✕</span>
+                  <span><strong>Cuenta y usuarios:</strong> Se cerrará la sesión y se eliminarán los usuarios registrados.</span>
+                </div>
+                <div className="flex items-start space-x-2 text-[11px] text-slate-700 dark:text-slate-200 font-medium">
+                  <span className="text-red-500 font-bold shrink-0">✕</span>
+                  <span><strong>Registros financieros:</strong> Todos tus ingresos, gastos y categorías.</span>
+                </div>
+                <div className="flex items-start space-x-2 text-[11px] text-slate-700 dark:text-slate-200 font-medium">
+                  <span className="text-red-500 font-bold shrink-0">✕</span>
+                  <span><strong>Bolsillos y metas:</strong> Fondos de ahorro y retos acumulados.</span>
+                </div>
+                <div className="flex items-start space-x-2 text-[11px] text-slate-700 dark:text-slate-200 font-medium">
+                  <span className="text-red-500 font-bold shrink-0">✕</span>
+                  <span><strong>Deudas e inversiones:</strong> Préstamos, tarjetas y portafolio.</span>
+                </div>
+                <div className="flex items-start space-x-2 text-[11px] text-slate-700 dark:text-slate-200 font-medium">
+                  <span className="text-red-500 font-bold shrink-0">✕</span>
+                  <span><strong>Fotos y avatares:</strong> Imágenes y fotos de perfil almacenadas.</span>
+                </div>
+                <div className="flex items-start space-x-2 text-[11px] text-slate-700 dark:text-slate-200 font-medium">
+                  <span className="text-red-500 font-bold shrink-0">✕</span>
+                  <span><strong>Facturas y notificaciones:</strong> Recordatorios y alertas activas.</span>
+                </div>
+              </div>
+
+              <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/30 rounded-xl p-2.5">
+                <p className="text-[10px] text-amber-800 dark:text-amber-300 font-bold leading-tight">
+                  ⚠️ Esta acción no se puede deshacer. Todos los datos locales y de sesión serán borrados permanentemente.
+                </p>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col space-y-2 pt-1">
+                <button
+                  type="button"
+                  disabled={isDeletingData}
+                  onClick={handleConfirmDeleteAll}
+                  className="w-full py-3.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 active:scale-95 text-white rounded-2xl text-xs font-black shadow-lg shadow-red-500/25 transition flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
+                  id="btn-confirm-delete-all-data"
+                >
+                  {isDeletingData ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <span>Eliminando todo...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="w-4 h-4" />
+                      <span>Sí, borrar todo definitivamente</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isDeletingData}
+                  onClick={() => setShowDeleteConfirmModal(false)}
+                  className="w-full py-3 bg-slate-100 dark:bg-[#2A233D] hover:bg-slate-200 dark:hover:bg-[#342C4B] active:scale-95 text-slate-700 dark:text-slate-200 rounded-2xl text-xs font-bold transition cursor-pointer"
+                  id="btn-cancel-delete-all-data"
+                >
+                  Cancelar, conservar mis datos
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
       </AnimatePresence>
+
+      {/* Global Legal Modal */}
+      <LegalModal
+        isOpen={legalModalOpen}
+        onClose={() => setLegalModalOpen(false)}
+        initialDoc={legalModalDoc}
+      />
     </div>
   );
 };

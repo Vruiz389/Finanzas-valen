@@ -165,6 +165,19 @@ export default function App() {
     sessionStorage.setItem('unlocked', 'true');
   };
 
+  const handleNavigate = (tab: string) => {
+    let normalized = tab.toLowerCase();
+    if (normalized === "perfil") normalized = "profile";
+    if (normalized === "estadisticas" || normalized === "stats") normalized = "statistics";
+    if (normalized === "deudas") normalized = "debts";
+    if (normalized === "ahorros") normalized = "savings";
+    if (normalized === "historia") normalized = "story";
+    if (normalized === "presupuesto" || normalized === "distribucion") normalized = "distribution";
+    setActiveTab(normalized);
+    setActiveModal("none");
+    setIsNavOpen(false);
+  };
+
   // --- ACTIONS ---
   const handleSaveMovement = (m: Movement) => {
     db.saveMovement(m);
@@ -485,7 +498,7 @@ export default function App() {
                     <HomeView
                       movements={movements}
                       settings={settings}
-                      onNavigateTo={setActiveTab}
+                      onNavigateTo={handleNavigate}
                       onOpenQuickAccess={setActiveModal}
                       onUpdateSettings={handleUpdateSettings}
                       showToast={showToast}
@@ -493,7 +506,7 @@ export default function App() {
                   </motion.div>
                 )}
 
-                {activeTab === "statistics" && (
+                {(activeTab === "statistics" || activeTab === "estadisticas") && (
                   <motion.div
                     key="statistics"
                     initial={{ opacity: 0, y: 15 }}
@@ -505,7 +518,7 @@ export default function App() {
                   </motion.div>
                 )}
 
-                {activeTab === "profile" && (
+                {(activeTab === "profile" || activeTab === "perfil") && (
                   <motion.div
                     key="profile"
                     initial={{ opacity: 0, y: 15 }}
@@ -520,11 +533,12 @@ export default function App() {
                       onSignOut={handleSignOut}
                       showToast={showToast}
                       onOpenTutorial={() => setShowTutorial(true)}
+                      onBack={() => handleNavigate("inicio")}
                     />
                   </motion.div>
                 )}
 
-                {activeTab === "debts" && (
+                {(activeTab === "debts" || activeTab === "deudas") && (
                   <motion.div
                     key="debts"
                     initial={{ opacity: 0, y: 15 }}
@@ -544,7 +558,7 @@ export default function App() {
 
 
 
-                {activeTab === "story" && (
+                {(activeTab === "story" || activeTab === "historia") && (
                   <motion.div
                     key="story"
                     initial={{ opacity: 0, y: 15 }}
@@ -556,11 +570,11 @@ export default function App() {
                     <StoryView
                       settings={settings}
                       showToast={showToast}
-                      onBack={() => setActiveTab("inicio")}
+                      onBack={() => handleNavigate("inicio")}
                     />
                   </motion.div>
                 )}
-                {activeTab === "savings" && (
+                {(activeTab === "savings" || activeTab === "ahorros") && (
                   <motion.div
                     key="savings"
                     initial={{ opacity: 0, y: 15 }}
@@ -569,10 +583,10 @@ export default function App() {
                     transition={{ duration: 0.25 }}
                     className="h-full"
                   >
-                    <SavingsView onBack={() => setActiveTab("inicio")} />
+                    <SavingsView onBack={() => handleNavigate("inicio")} />
                   </motion.div>
                 )}
-                {activeTab === "distribution" && (
+                {(activeTab === "distribution" || activeTab === "presupuesto" || activeTab === "distribucion") && (
                   <motion.div
                     key="distribution"
                     initial={{ opacity: 0, y: 15 }}
@@ -581,7 +595,7 @@ export default function App() {
                     transition={{ duration: 0.25 }}
                     className="h-full"
                   >
-                    <DistributionView onBack={() => setActiveTab("inicio")} showToast={showToast} />
+                    <DistributionView onBack={() => handleNavigate("inicio")} showToast={showToast} />
                   </motion.div>
                 )}
               </>
@@ -597,7 +611,7 @@ export default function App() {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 220 }}
-              className="absolute inset-x-0 bottom-0 top-[38px] bg-[#EDE9FC] z-50 px-6 py-5 overflow-y-auto rounded-t-[32px] sm:rounded-t-[36px] shadow-2xl shadow-indigo-950/20 border-t border-[#EDE7FC]"
+              className="absolute inset-x-0 bottom-0 top-[38px] bg-[#F8F9FC] dark:bg-[#13111C] z-50 px-5 sm:px-6 py-5 overflow-y-auto rounded-t-[32px] sm:rounded-t-[36px] shadow-2xl shadow-slate-900/20 dark:shadow-black/80 border-t border-slate-200/70 dark:border-white/10 text-slate-900 dark:text-white"
               id="subview-modal-overlay"
             >
               {/* Dynamic Sub-View Render */}

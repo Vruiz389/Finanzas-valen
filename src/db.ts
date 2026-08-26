@@ -997,13 +997,12 @@ export const db = {
 
   // --- DATA MANAGEMENT ---
   deleteAllData(): void {
-    localStorage.clear();
-    this.seedDatabase(); // Re-seed initial data, or leave empty. If user wants a complete wipe, maybe don't seed? Let's just clear except user.
-    // Actually the user wants to delete all data.
-    const user = this.getCurrentUser();
-    localStorage.clear();
-    if (user) this.setCurrentUser(user);
-    this.saveSettings(DEFAULT_SETTINGS);
+    try {
+      localStorage.clear();
+      sessionStorage.clear();
+    } catch (e) {
+      console.warn("Error clearing storage:", e);
+    }
     window.dispatchEvent(new Event("storage_db_update"));
   },
 

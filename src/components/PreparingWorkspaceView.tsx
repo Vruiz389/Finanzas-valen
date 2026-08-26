@@ -81,17 +81,17 @@ export const PreparingWorkspaceView: React.FC<PreparingWorkspaceViewProps> = ({
         </motion.div>
 
         {/* Title */}
-        <h2 className="text-2xl font-black text-[#1D1533] dark:text-white tracking-tight mb-1">
+        <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight mb-1">
           Cargando todo para ti...
         </h2>
-        <p className="text-xs text-[#7A7191] dark:text-[#A89FBF] font-medium max-w-[260px] leading-relaxed mb-8">
+        <p className="text-xs text-slate-500 dark:text-[#9B96B0] font-medium max-w-[260px] leading-relaxed mb-8">
           Estamos preparando tu nuevo espacio financiero limpio e inteligente.
         </p>
 
         {/* Progress Bar */}
-        <div className="w-full bg-[#EDE7FC] dark:bg-[#251D38] h-3 rounded-full overflow-hidden p-0.5 mb-8 shadow-inner" id="preparing-progress-bar">
+        <div className="w-full bg-slate-200 dark:bg-white/10 h-3 rounded-full overflow-hidden p-0.5 mb-8 shadow-inner" id="preparing-progress-bar">
           <motion.div
-            className="h-full rounded-full grad-primary shadow-md shadow-indigo-500/30"
+            className="h-full rounded-full bg-gradient-to-tr from-[#6B4EF9] to-[#8C6FF7] shadow-md shadow-indigo-500/30"
             initial={{ width: "10%" }}
             animate={{ width: `${progress}%` }}
             transition={{ ease: "easeInOut", duration: 0.5 }}
@@ -99,7 +99,7 @@ export const PreparingWorkspaceView: React.FC<PreparingWorkspaceViewProps> = ({
         </div>
 
         {/* Checklist Steps */}
-        <div className="w-full space-y-3 bg-white dark:bg-[#1E182D] p-4 rounded-2xl border border-[#EDE7FC] dark:border-[#2D2442] shadow-sm text-left" id="preparing-steps-list">
+        <div className="w-full space-y-3 bg-white dark:bg-[#1C172C] p-4 rounded-2xl border border-slate-200/70 dark:border-white/[0.07] shadow-apple text-left" id="preparing-steps-list">
           {steps.map((step, idx) => {
             const isFinished = currentStep > idx || progress === 100;
             const isCurrent = currentStep === idx && progress < 100;
@@ -115,19 +115,19 @@ export const PreparingWorkspaceView: React.FC<PreparingWorkspaceViewProps> = ({
                 }}
                 className={`flex items-center space-x-3 text-xs transition-colors ${
                   isFinished
-                    ? "text-[#1D1533] dark:text-white font-bold"
+                    ? "text-slate-900 dark:text-white font-bold"
                     : isCurrent
-                    ? "text-[#6C4CF1] font-extrabold"
+                    ? "text-[#6B4EF9] dark:text-[#8C6FF7] font-extrabold"
                     : "text-slate-400"
                 }`}
               >
                 <div
                   className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                     isFinished
-                      ? "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400"
+                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                       : isCurrent
-                      ? "bg-indigo-100 dark:bg-indigo-900/30 text-[#6C4CF1] animate-pulse"
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-400"
+                      ? "bg-indigo-500/10 text-[#6B4EF9] dark:text-[#8C6FF7] animate-pulse"
+                      : "bg-slate-100 dark:bg-white/[0.05] text-slate-400"
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />

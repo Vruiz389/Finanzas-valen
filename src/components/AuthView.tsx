@@ -16,6 +16,7 @@ import { AppUser, ALL_CURRENCIES } from "../types";
 import { db } from "../db";
 import { loginWithGoogle, loginWithApple, mapFirebaseUserToAppUser } from "../lib/auth";
 import { PreparingWorkspaceView } from "./PreparingWorkspaceView";
+import { LegalModal, LegalDocType } from "./LegalModal";
 
 interface AuthViewProps {
   onAuthSuccess: (user: AppUser) => void;
@@ -26,6 +27,15 @@ export const AuthView: React.FC<AuthViewProps> = ({
   onAuthSuccess,
 }) => {
   const [tab, setTab] = useState<"register" | "login">("register");
+
+  // Legal Modal State
+  const [legalModalOpen, setLegalModalOpen] = useState(false);
+  const [legalModalDoc, setLegalModalDoc] = useState<LegalDocType>("terms");
+
+  const handleOpenLegal = (doc: LegalDocType) => {
+    setLegalModalDoc(doc);
+    setLegalModalOpen(true);
+  };
 
   // Local Form State
   const [name, setName] = useState("");
@@ -348,7 +358,38 @@ export const AuthView: React.FC<AuthViewProps> = ({
             <span>Continuar con Apple</span>
           </button>
         </div>
+
+        {/* Legal Disclaimer / Terms & Privacy Notice */}
+        <div className="mt-5 pt-3 border-t border-slate-100 dark:border-white/5 text-center">
+          <p className="text-[10px] text-slate-400 dark:text-[#9B96B0] leading-relaxed">
+            Al registrarte o continuar, aceptas los{" "}
+            <button
+              type="button"
+              onClick={() => handleOpenLegal("terms")}
+              className="font-bold text-[#6B4EF9] dark:text-[#A78BFA] hover:underline"
+              id="auth-terms-link"
+            >
+              Términos y Condiciones
+            </button>{" "}
+            y la{" "}
+            <button
+              type="button"
+              onClick={() => handleOpenLegal("privacy")}
+              className="font-bold text-[#6B4EF9] dark:text-[#A78BFA] hover:underline"
+              id="auth-privacy-link"
+            >
+              Política de Privacidad (Ley 1581)
+            </button>.
+          </p>
+        </div>
       </div>
+
+      {/* Legal Modal */}
+      <LegalModal
+        isOpen={legalModalOpen}
+        onClose={() => setLegalModalOpen(false)}
+        initialDoc={legalModalDoc}
+      />
     </div>
   );
 };

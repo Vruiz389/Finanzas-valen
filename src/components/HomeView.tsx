@@ -282,7 +282,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* 1. Header with Mascot, custom greeting, streak, notifications icon & initials avatar */}
       <div className="flex items-center justify-between animate-fade-in relative pt-4" id="home-header">
         {/* Clean Integrated Mascot and Welcome Greeting */}
-        <div className="flex items-center space-x-3">
+        <button
+          type="button"
+          onClick={() => onNavigateTo("profile")}
+          className="flex items-center space-x-3 text-left group cursor-pointer focus:outline-hidden"
+          title="Ver mi perfil"
+          aria-label="Ver mi perfil"
+        >
           <motion.div 
             className="relative"
             animate={{ 
@@ -295,7 +301,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               ease: "easeInOut" 
             }}
           >
-            <div className="relative">
+            <div className="relative group-hover:scale-105 transition-transform">
               <div className="w-11 h-11 bg-gradient-to-br from-violet-400 to-indigo-500 rounded-xl shadow-md flex items-center justify-center text-2xl">
                 🤖
               </div>
@@ -311,11 +317,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
           <div className="flex flex-col">
             <span className="text-[9px] font-black text-[#7A7191] dark:text-[#A89FBF] uppercase tracking-wider leading-none">¡Hola de nuevo!</span>
-            <h2 className="text-xl font-black tracking-tight text-[#1D1533] dark:text-white font-plus mt-1 leading-none title-underline">
+            <h2 className="text-xl font-black tracking-tight text-[#1D1533] dark:text-white font-plus mt-1 leading-none title-underline group-hover:text-[#6C4CF1] transition-colors">
               {settings.userName}
             </h2>
           </div>
-        </div>
+        </button>
 
         <div className="flex items-center space-x-2">
           {/* Discreet mode toggle */}
@@ -354,19 +360,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
             )}
           </button>
 
-          {/* User initials avatar */}
-          <div
-            className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-black text-sm border-2 border-white shadow-sm overflow-hidden ${settings.avatarType !== "image" ? (settings.avatarColor || "bg-gradient-to-br from-violet-400 to-indigo-500") : "bg-white"}`}
+          {/* User initials avatar button */}
+          <button
+            type="button"
+            onClick={() => onNavigateTo("profile")}
+            className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-black text-sm border-2 border-white shadow-sm overflow-hidden shrink-0 cursor-pointer transition-transform hover:scale-105 active:scale-95 ring-2 ring-transparent hover:ring-[#6C4CF1]/30 ${settings.avatarType !== "image" ? (settings.avatarColor || "bg-gradient-to-br from-violet-400 to-indigo-500") : "bg-white"}`}
             id="user-avatar"
+            title="Ir a mi Perfil"
+            aria-label="Ir a mi Perfil"
           >
             {settings.avatarType === "image" && settings.avatarValue ? (
               <img src={settings.avatarValue} className="w-full h-full object-cover" alt="Avatar" />
             ) : settings.avatarType === "emoji" && settings.avatarValue ? (
               <span className="text-xl">{settings.avatarValue}</span>
             ) : (
-              getInitials(settings.userName)
+              (settings.avatarType === "initials" && settings.avatarValue?.trim()) || getInitials(settings.userName)
             )}
-          </div>
+          </button>
         </div>
       </div>
 
