@@ -165,28 +165,28 @@ export const AuthView: React.FC<AuthViewProps> = ({
     <div className="flex flex-col space-y-6 pb-12 font-plus w-full max-w-sm mx-auto" id="auth-view-container">
       {/* Brand Logo & Presentation */}
       <div className="flex flex-col items-center text-center mt-6 space-y-3" id="auth-logo-header">
-        <div className="w-14 h-14 rounded-2xl grad-primary flex items-center justify-center text-white shadow-lg shadow-indigo-200" id="auth-icon-badge">
-          <Sparkles className="w-8 h-8 animate-pulse" />
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#6B4EF9] to-[#8C6FF7] flex items-center justify-center text-white shadow-lg shadow-indigo-500/20" id="auth-icon-badge">
+          <Sparkles className="w-7 h-7" />
         </div>
         <div className="flex flex-col">
-          <h1 className="text-2xl font-black tracking-tight text-[#1D1533] dark:text-white">Finanzas+</h1>
-          <p className="text-xs text-[#7A7191] dark:text-[#A89FBF] font-medium max-w-[240px] leading-relaxed">
+          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">Finanzas+</h1>
+          <p className="text-xs text-slate-500 dark:text-[#9B96B0] font-medium max-w-[240px] leading-relaxed">
             Organiza tus gastos, planifica tus ahorros y escanea tickets con Inteligencia Artificial.
           </p>
         </div>
       </div>
 
       {/* Main Authentication Card */}
-      <div className="bg-white dark:bg-[#1E182D] border border-[#EDE7FC] dark:border-[#2D2442] rounded-3xl p-6 shadow-app relative overflow-hidden" id="auth-card">
+      <div className="bg-white dark:bg-[#1C172C] border border-slate-200/70 dark:border-white/[0.07] rounded-3xl p-6 shadow-apple relative overflow-hidden" id="auth-card">
         {/* Segmented Controller (Tabs) */}
-        <div className="bg-slate-50 dark:bg-[#251D38] border border-slate-100 rounded-2xl p-1 flex mb-6" id="auth-tabs">
+        <div className="bg-slate-100 dark:bg-white/[0.06] p-1 rounded-2xl flex mb-6" id="auth-tabs">
           <button
             type="button"
             onClick={() => handleTabChange("register")}
             className={`flex-1 py-2 text-center rounded-xl font-bold text-xs transition ${
               tab === "register"
-                ? "bg-white dark:bg-[#1E182D] text-[#6C4CF1] shadow-xs"
-                : "text-slate-400 hover:text-slate-600"
+                ? "bg-white dark:bg-[#251F38] text-[#6B4EF9] dark:text-white shadow-xs"
+                : "text-slate-500 dark:text-[#9B96B0] hover:text-slate-800 dark:hover:text-white"
             }`}
           >
             Crear Cuenta
@@ -196,8 +196,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
             onClick={() => handleTabChange("login")}
             className={`flex-1 py-2 text-center rounded-xl font-bold text-xs transition ${
               tab === "login"
-                ? "bg-white dark:bg-[#1E182D] text-[#6C4CF1] shadow-xs"
-                : "text-slate-400 hover:text-slate-600"
+                ? "bg-white dark:bg-[#251F38] text-[#6B4EF9] dark:text-white shadow-xs"
+                : "text-slate-500 dark:text-[#9B96B0] hover:text-slate-800 dark:hover:text-white"
             }`}
           >
             Iniciar Sesión
@@ -211,9 +211,9 @@ export const AuthView: React.FC<AuthViewProps> = ({
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="flex items-start space-x-2 p-3 rounded-xl bg-red-50 border border-red-100 text-red-700 text-xs mb-4 font-semibold"
+              className="flex items-start space-x-2 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-300 text-xs mb-4 font-semibold"
             >
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-500 mt-0.5" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-500 mt-0.5" />
               <span>{errorMsg}</span>
             </motion.div>
           )}
@@ -223,7 +223,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="flex items-start space-x-2 p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-800 text-xs mb-4 font-semibold"
+              className="flex items-start space-x-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs mb-4 font-semibold"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500 mt-0.5" />
               <span>{successMsg}</span>
@@ -236,7 +236,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
           {tab === "register" && (
             <>
               <div className="flex flex-col space-y-1">
-                <label className="text-[10px] font-bold text-[#7A7191] dark:text-[#A89FBF] uppercase tracking-wider">Nombre completo</label>
+                <label className="text-[10px] font-bold text-slate-500 dark:text-[#9B96B0] uppercase tracking-wider">Nombre completo</label>
                 <div className="relative">
                   <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
@@ -245,20 +245,20 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     disabled={isLoading}
-                    className="w-full bg-slate-50 dark:bg-[#251D38] border border-slate-100 focus:bg-white dark:bg-[#1E182D] focus:border-[#6C4CF1] focus:ring-1 focus:ring-[#6C4CF1] rounded-xl pl-10 pr-4 py-2.5 text-xs font-semibold text-[#1D1533] dark:text-white outline-hidden transition"
+                    className="w-full bg-slate-50 dark:bg-white/[0.05] border border-slate-200/70 dark:border-white/10 focus:bg-white dark:focus:bg-[#251F38] focus:border-[#6B4EF9] focus:ring-1 focus:ring-[#6B4EF9] rounded-xl pl-10 pr-4 py-2.5 text-xs font-semibold text-slate-900 dark:text-white outline-hidden transition"
                   />
                 </div>
               </div>
 
               <div className="flex flex-col space-y-1">
-                <label className="text-[10px] font-bold text-[#7A7191] dark:text-[#A89FBF] uppercase tracking-wider">Moneda principal</label>
+                <label className="text-[10px] font-bold text-slate-500 dark:text-[#9B96B0] uppercase tracking-wider">Moneda principal</label>
                 <div className="relative">
                   <Globe className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <select
                     value={selectedCurrency}
                     onChange={(e) => setSelectedCurrency(e.target.value)}
                     disabled={isLoading}
-                    className="w-full bg-slate-50 dark:bg-[#251D38] border border-slate-100 focus:bg-white dark:bg-[#1E182D] focus:border-[#6C4CF1] focus:ring-1 focus:ring-[#6C4CF1] rounded-xl pl-10 pr-4 py-2.5 text-xs font-semibold text-[#1D1533] dark:text-white outline-hidden transition appearance-none cursor-pointer"
+                    className="w-full bg-slate-50 dark:bg-white/[0.05] border border-slate-200/70 dark:border-white/10 focus:bg-white dark:focus:bg-[#251F38] focus:border-[#6B4EF9] focus:ring-1 focus:ring-[#6B4EF9] rounded-xl pl-10 pr-4 py-2.5 text-xs font-semibold text-slate-900 dark:text-white outline-hidden transition appearance-none cursor-pointer"
                   >
                     <option value="COP">COP - Peso Colombiano ($)</option>
                     <option value="MXN">MXN - Peso Mexicano ($)</option>
@@ -274,7 +274,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
           )}
 
           <div className="flex flex-col space-y-1">
-            <label className="text-[10px] font-bold text-[#7A7191] dark:text-[#A89FBF] uppercase tracking-wider">Correo electrónico</label>
+            <label className="text-[10px] font-bold text-slate-500 dark:text-[#9B96B0] uppercase tracking-wider">Correo electrónico</label>
             <div className="relative">
               <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
@@ -283,13 +283,13 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isLoading}
-                className="w-full bg-slate-50 dark:bg-[#251D38] border border-slate-100 focus:bg-white dark:bg-[#1E182D] focus:border-[#6C4CF1] focus:ring-1 focus:ring-[#6C4CF1] rounded-xl pl-10 pr-4 py-2.5 text-xs font-semibold text-[#1D1533] dark:text-white outline-hidden transition"
+                className="w-full bg-slate-50 dark:bg-white/[0.05] border border-slate-200/70 dark:border-white/10 focus:bg-white dark:focus:bg-[#251F38] focus:border-[#6B4EF9] focus:ring-1 focus:ring-[#6B4EF9] rounded-xl pl-10 pr-4 py-2.5 text-xs font-semibold text-slate-900 dark:text-white outline-hidden transition"
               />
             </div>
           </div>
 
           <div className="flex flex-col space-y-1">
-            <label className="text-[10px] font-bold text-[#7A7191] dark:text-[#A89FBF] uppercase tracking-wider">Contraseña</label>
+            <label className="text-[10px] font-bold text-slate-500 dark:text-[#9B96B0] uppercase tracking-wider">Contraseña</label>
             <div className="relative">
               <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
@@ -298,7 +298,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isLoading}
-                className="w-full bg-slate-50 dark:bg-[#251D38] border border-slate-100 focus:bg-white dark:bg-[#1E182D] focus:border-[#6C4CF1] focus:ring-1 focus:ring-[#6C4CF1] rounded-xl pl-10 pr-4 py-2.5 text-xs font-semibold text-[#1D1533] dark:text-white outline-hidden transition"
+                className="w-full bg-slate-50 dark:bg-white/[0.05] border border-slate-200/70 dark:border-white/10 focus:bg-white dark:focus:bg-[#251F38] focus:border-[#6B4EF9] focus:ring-1 focus:ring-[#6B4EF9] rounded-xl pl-10 pr-4 py-2.5 text-xs font-semibold text-slate-900 dark:text-white outline-hidden transition"
               />
             </div>
           </div>
@@ -306,7 +306,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 mt-2 grad-primary text-white rounded-xl text-xs font-extrabold shadow-md hover:opacity-95 transition flex items-center justify-center space-x-2 active:scale-99"
+            className="w-full py-3 mt-2 bg-gradient-to-tr from-[#6B4EF9] to-[#8C6FF7] text-white rounded-xl text-xs font-extrabold shadow-lg shadow-indigo-500/25 hover:opacity-95 transition flex items-center justify-center space-x-2 active:scale-98"
           >
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin text-white" />
@@ -321,9 +321,9 @@ export const AuthView: React.FC<AuthViewProps> = ({
 
         {/* Divider */}
         <div className="relative flex py-4 items-center" id="auth-divider">
-          <div className="flex-grow border-t border-slate-100"></div>
+          <div className="flex-grow border-t border-slate-200/70 dark:border-white/10"></div>
           <span className="flex-shrink mx-3 text-[10px] text-slate-400 font-bold uppercase">o</span>
-          <div className="flex-grow border-t border-slate-100"></div>
+          <div className="flex-grow border-t border-slate-200/70 dark:border-white/10"></div>
         </div>
 
         {/* Social Authentication */}
@@ -332,9 +332,9 @@ export const AuthView: React.FC<AuthViewProps> = ({
             type="button"
             disabled={isFirebaseLoading}
             onClick={() => handleFirebaseLogin('google')}
-            className="w-full py-3 flex items-center justify-center space-x-3 bg-white dark:bg-[#1E182D] border border-slate-100 dark:border-[#2D2442] rounded-xl text-xs font-bold text-[#1D1533] dark:text-white shadow-xs hover:bg-slate-50 transition active:scale-99 disabled:opacity-50"
+            className="w-full py-3 flex items-center justify-center space-x-3 bg-white dark:bg-white/[0.05] border border-slate-200/70 dark:border-white/10 rounded-xl text-xs font-bold text-slate-800 dark:text-white shadow-xs hover:bg-slate-50 dark:hover:bg-white/[0.08] transition active:scale-98 disabled:opacity-50"
           >
-            {isFirebaseLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4 text-red-500" />}
+            {isFirebaseLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4 text-rose-500" />}
             <span>Continuar con Google</span>
           </button>
 
@@ -342,9 +342,9 @@ export const AuthView: React.FC<AuthViewProps> = ({
             type="button"
             disabled={isFirebaseLoading}
             onClick={() => handleFirebaseLogin('apple')}
-            className="w-full py-3 flex items-center justify-center space-x-3 bg-[#1D1533] dark:bg-white dark:text-[#1D1533] text-white rounded-xl text-xs font-bold shadow-md hover:opacity-90 transition active:scale-99 disabled:opacity-50"
+            className="w-full py-3 flex items-center justify-center space-x-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-xs font-bold shadow-md hover:opacity-90 transition active:scale-98 disabled:opacity-50"
           >
-            {isFirebaseLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Apple className="w-4 h-4" />}
+            {isFirebaseLoading ? <Loader2 className="w-4 h-4 animate-spin text-white dark:text-slate-900" /> : <Apple className="w-4 h-4" />}
             <span>Continuar con Apple</span>
           </button>
         </div>

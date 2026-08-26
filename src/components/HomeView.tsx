@@ -375,41 +375,41 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <motion.div 
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="bg-white dark:bg-[#1E182D] border border-[#EDE7FC] dark:border-[#2D2442] rounded-3xl p-4 shadow-sm flex flex-col space-y-3"
+          className="bg-white dark:bg-[#1C172C] border border-slate-200/70 dark:border-white/[0.07] rounded-3xl p-4 shadow-apple flex flex-col space-y-3"
           id="streak-mini-goals-card"
         >
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 rounded-xl bg-orange-50 flex items-center justify-center text-lg">
+              <div className="w-8 h-8 rounded-xl bg-amber-500/10 flex items-center justify-center text-lg">
                 {currentMilestone?.icon || "🥚"}
               </div>
               <div className="flex flex-col">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Racha Actual</span>
-                <span className="text-xs font-black text-[#1D1533] dark:text-white">
+                <span className="text-[10px] font-bold text-slate-400 dark:text-[#9B96B0] uppercase tracking-widest">Racha Actual</span>
+                <span className="text-xs font-black text-slate-900 dark:text-white">
                   {currentMilestone ? `Nivel: ${currentMilestone.label}` : "Iniciando hábito"}
                 </span>
               </div>
             </div>
             <div className="text-right">
-              <span className="text-xs font-black text-orange-600">{streakDays} días</span>
+              <span className="text-xs font-black text-amber-500">{streakDays} días</span>
             </div>
           </div>
 
           {/* Progress Bar to Next Milestone */}
           <div className="space-y-1.5">
-            <div className="flex justify-between items-center text-[9px] font-bold text-slate-400 uppercase">
+            <div className="flex justify-between items-center text-[9px] font-bold text-slate-400 dark:text-[#9B96B0] uppercase">
               <span>Progreso a {nextMilestone.label}</span>
               <span>{Math.min(100, Math.round(milestoneProgress))}%</span>
             </div>
-            <div className="w-full bg-slate-50 dark:bg-[#251D38] h-2 rounded-full overflow-hidden border border-slate-100">
+            <div className="w-full bg-slate-100 dark:bg-white/[0.06] h-2 rounded-full overflow-hidden">
               <motion.div 
-                className="h-full bg-gradient-to-r from-orange-400 to-amber-500 rounded-full"
+                className="h-full bg-gradient-to-r from-amber-400 to-amber-500 rounded-full"
                 initial={{ width: 0 }}
                 animate={{ width: `${Math.min(100, milestoneProgress)}%` }}
                 transition={{ duration: 1, ease: "easeOut" }}
               />
             </div>
-            <p className="text-[10px] text-slate-400 italic">
+            <p className="text-[10px] text-slate-400 dark:text-[#7A7490] italic">
               {streakDays >= nextMilestone.days 
                 ? "¡Milestone alcanzado! Mantén la racha para el siguiente."
                 : `Faltan ${nextMilestone.days - streakDays} días para tu próxima meta de racha.`}
@@ -422,12 +422,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-tr from-[#6C4CF1] to-[#3FCF8E] rounded-3xl p-4 text-white shadow-lg shadow-indigo-900/20 cursor-pointer hover:scale-[1.02] transition active:scale-95"
+        className="bg-gradient-to-tr from-[#6B4EF9] to-[#4ECB71] rounded-3xl p-4 text-white shadow-lg shadow-indigo-500/15 cursor-pointer hover:scale-[1.01] transition active:scale-98"
         onClick={() => onNavigateTo("story")}
         id="story-cta-card"
       >
         <div className="flex justify-between items-center mb-2">
-          <span className="text-[10px] font-black uppercase tracking-widest bg-white/20 px-2 py-1 rounded-lg">Punto Extra</span>
+          <span className="text-[10px] font-black uppercase tracking-widest bg-white/20 px-2 py-0.5 rounded-lg">Punto Extra</span>
           <span className="text-xl">📚</span>
         </div>
         <h4 className="text-sm font-black mb-1">¿Quieres algo adicional para tu racha?</h4>
@@ -439,10 +439,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* FEATURE 5: FINANCIAL HEALTH WIDGET (SALUD FINANCIERA) */}
       <div className={`p-3 rounded-2xl border animate-fade-in flex flex-col space-y-0.5 ${
         financialHealthStatus === "green"
-          ? "bg-[#3FCF8E]/10 border-[#3FCF8E]/25 text-emerald-900 dark:text-emerald-300"
+          ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-900 dark:text-emerald-300"
           : financialHealthStatus === "yellow"
-          ? "bg-amber-500/10 border-amber-500/25 text-amber-900 dark:text-amber-300"
-          : "bg-red-50 border-red-200 text-red-900 dark:text-red-300"
+          ? "bg-amber-500/10 border-amber-500/20 text-amber-900 dark:text-amber-300"
+          : "bg-rose-500/10 border-rose-500/20 text-rose-900 dark:text-rose-300"
       }`} id="financial-health-card">
         <div className="flex items-center space-x-1.5">
           <span className="text-xs">
@@ -457,7 +457,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* 2. Main Premium Card with purple gradient (Compact & Mobile-Optimized) */}
       <div
-        className="relative grad-primary rounded-2xl p-4 sm:p-5 text-white overflow-hidden shadow-lg"
+        className="relative bg-gradient-to-br from-[#6B4EF9] via-[#5C3CE6] to-[#4828D2] dark:from-[#7252FA]/90 dark:via-[#5939E8]/90 dark:to-[#4020C8]/90 rounded-2xl p-4 sm:p-5 text-white overflow-hidden shadow-xl shadow-indigo-950/15 border border-white/20 dark:border-white/15 backdrop-blur-xl"
         id="balance-card"
       >
         {/* Background ambient circle decoration */}
@@ -506,7 +506,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           
           <div className="w-full bg-white/20 h-2 rounded-full overflow-hidden relative">
             <motion.div
-              className="bg-orange-400 h-full rounded-full"
+              className="bg-amber-400 h-full rounded-full"
               initial={{ width: 0 }}
               animate={{ width: `${goalUsedPercent}%` }}
               transition={{ duration: 1, ease: "easeOut" }}
@@ -518,90 +518,90 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* 3. Six Bento-Style Quick Access cards */}
       <div className="flex flex-col space-y-3" id="quick-access-section">
-        <h3 className="font-plus font-extrabold text-[10px] text-[#1D1533] dark:text-white uppercase tracking-[0.2em] title-underline">Panel de Control</h3>
+        <h3 className="font-plus font-extrabold text-[10px] text-slate-800 dark:text-white uppercase tracking-[0.2em] title-underline">Panel de Control</h3>
         <div className="grid grid-cols-3 gap-3" id="quick-access-grid">
           {/* Bolsillos */}
           <button
             onClick={() => onOpenQuickAccess("pockets")}
-            className="flex flex-col items-center justify-center py-5 px-1 bg-white dark:bg-[#1E182D] border border-[#EDE7FC] dark:border-[#2D2442] rounded-2xl transition hover:scale-[1.05] group active:scale-[0.95] hover:shadow-xl"
+            className="flex flex-col items-center justify-center py-5 px-1 bg-white dark:bg-[#1C172C] border border-slate-200/70 dark:border-white/[0.07] rounded-2xl transition hover:scale-[1.03] group active:scale-[0.97] shadow-apple"
             id="quick-access-pockets"
           >
-            <div className="w-10 h-10 bg-violet-50 dark:bg-violet-950/20 text-[#6C4CF1] rounded-2xl flex items-center justify-center mb-2 text-xl font-black">
+            <div className="w-10 h-10 bg-violet-500/10 dark:bg-violet-500/15 text-[#6B4EF9] dark:text-[#8C6FF7] rounded-2xl flex items-center justify-center mb-2 text-xl font-black">
               💰
             </div>
-            <span className="text-[10px] font-black text-[#1D1533] dark:text-white uppercase tracking-tighter">Bolsillos</span>
+            <span className="text-[10px] font-black text-slate-800 dark:text-white uppercase tracking-tighter">Bolsillos</span>
           </button>
 
           {/* Facturas */}
           <button
             onClick={() => onOpenQuickAccess("invoices")}
-            className="flex flex-col items-center justify-center py-5 px-1 bg-white dark:bg-[#1E182D] border border-[#EDE7FC] dark:border-[#2D2442] rounded-2xl transition hover:scale-[1.05] group active:scale-[0.95] hover:shadow-xl"
+            className="flex flex-col items-center justify-center py-5 px-1 bg-white dark:bg-[#1C172C] border border-slate-200/70 dark:border-white/[0.07] rounded-2xl transition hover:scale-[1.03] group active:scale-[0.97] shadow-apple"
             id="quick-access-invoices"
           >
-            <div className="w-10 h-10 bg-orange-50 dark:bg-orange-950/20 text-[#FF9142] rounded-2xl flex items-center justify-center mb-2 text-xl font-black">
+            <div className="w-10 h-10 bg-amber-500/10 dark:bg-amber-500/15 text-amber-500 rounded-2xl flex items-center justify-center mb-2 text-xl font-black">
               📄
             </div>
-            <span className="text-[10px] font-black text-[#1D1533] dark:text-white uppercase tracking-tighter">Facturas</span>
+            <span className="text-[10px] font-black text-slate-800 dark:text-white uppercase tracking-tighter">Facturas</span>
           </button>
 
           {/* Informe */}
           <button
             onClick={() => onOpenQuickAccess("report")}
-            className="flex flex-col items-center justify-center py-5 px-1 bg-white dark:bg-[#1E182D] border border-[#EDE7FC] dark:border-[#2D2442] rounded-2xl transition hover:scale-[1.05] group active:scale-[0.95] hover:shadow-xl"
+            className="flex flex-col items-center justify-center py-5 px-1 bg-white dark:bg-[#1C172C] border border-slate-200/70 dark:border-white/[0.07] rounded-2xl transition hover:scale-[1.03] group active:scale-[0.97] shadow-apple"
             id="quick-access-report"
           >
-            <div className="w-10 h-10 bg-[#3FCF8E]/10 dark:bg-[#3FCF8E]/5 text-[#3FCF8E] rounded-2xl flex items-center justify-center mb-2 text-xl font-black">
+            <div className="w-10 h-10 bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-500 rounded-2xl flex items-center justify-center mb-2 text-xl font-black">
               📊
             </div>
-            <span className="text-[10px] font-black text-[#1D1533] dark:text-white uppercase tracking-tighter">Informe</span>
+            <span className="text-[10px] font-black text-slate-800 dark:text-white uppercase tracking-tighter">Informe</span>
           </button>
 
           {/* Deudas */}
           <button
             onClick={() => onOpenQuickAccess("debts")}
-            className="flex flex-col items-center justify-center py-5 px-1 bg-white dark:bg-[#1E182D] border border-[#EDE7FC] dark:border-[#2D2442] rounded-2xl transition hover:scale-[1.05] group active:scale-[0.95] hover:shadow-xl"
+            className="flex flex-col items-center justify-center py-5 px-1 bg-white dark:bg-[#1C172C] border border-slate-200/70 dark:border-white/[0.07] rounded-2xl transition hover:scale-[1.03] group active:scale-[0.97] shadow-apple"
             id="quick-access-debts"
           >
-            <div className="w-10 h-10 bg-[#FF6B6B]/10 dark:bg-[#FF6B6B]/5 text-[#FF6B6B] rounded-2xl flex items-center justify-center mb-2 text-xl font-black">
+            <div className="w-10 h-10 bg-rose-500/10 dark:bg-rose-500/15 text-rose-500 rounded-2xl flex items-center justify-center mb-2 text-xl font-black">
               💳
             </div>
-            <span className="text-[10px] font-black text-[#1D1533] dark:text-white uppercase tracking-tighter">Deudas</span>
+            <span className="text-[10px] font-black text-slate-800 dark:text-white uppercase tracking-tighter">Deudas</span>
           </button>
 
           {/* Inversiones */}
           <button
             onClick={() => onOpenQuickAccess("investments")}
-            className="flex flex-col items-center justify-center py-5 px-1 bg-white dark:bg-[#1E182D] border border-[#EDE7FC] dark:border-[#2D2442] rounded-2xl transition hover:scale-[1.05] group active:scale-[0.95] hover:shadow-xl"
+            className="flex flex-col items-center justify-center py-5 px-1 bg-white dark:bg-[#1C172C] border border-slate-200/70 dark:border-white/[0.07] rounded-2xl transition hover:scale-[1.03] group active:scale-[0.97] shadow-apple"
             id="quick-access-investments"
           >
-            <div className="w-10 h-10 bg-[#3EC6E0]/10 dark:bg-[#3EC6E0]/5 text-[#3EC6E0] rounded-2xl flex items-center justify-center mb-2 text-xl font-black">
+            <div className="w-10 h-10 bg-cyan-500/10 dark:bg-cyan-500/15 text-cyan-500 rounded-2xl flex items-center justify-center mb-2 text-xl font-black">
               📈
             </div>
-            <span className="text-[10px] font-black text-[#1D1533] dark:text-white uppercase tracking-tighter">Inversión</span>
+            <span className="text-[10px] font-black text-slate-800 dark:text-white uppercase tracking-tighter">Inversión</span>
           </button>
 
           {/* Ahorros */}
           <button
             onClick={() => onNavigateTo("savings")}
-            className="flex flex-col items-center justify-center py-5 px-1 bg-white dark:bg-[#1E182D] border border-[#EDE7FC] dark:border-[#2D2442] rounded-2xl transition hover:scale-[1.05] group active:scale-[0.95] hover:shadow-xl"
+            className="flex flex-col items-center justify-center py-5 px-1 bg-white dark:bg-[#1C172C] border border-slate-200/70 dark:border-white/[0.07] rounded-2xl transition hover:scale-[1.03] group active:scale-[0.97] shadow-apple"
             id="quick-access-savings"
           >
-            <div className="w-10 h-10 bg-amber-50 dark:bg-amber-950/20 text-amber-500 rounded-2xl flex items-center justify-center mb-2 text-xl font-black">
+            <div className="w-10 h-10 bg-purple-500/10 dark:bg-purple-500/15 text-purple-500 rounded-2xl flex items-center justify-center mb-2 text-xl font-black">
               ✨
             </div>
-            <span className="text-[10px] font-black text-[#1D1533] dark:text-white uppercase tracking-tighter">Ahorros</span>
+            <span className="text-[10px] font-black text-slate-800 dark:text-white uppercase tracking-tighter">Ahorros</span>
           </button>
 
           {/* Gastos compartidos */}
           <button
             onClick={() => onOpenQuickAccess("shared")}
-            className="flex flex-col items-center justify-center py-5 px-1 bg-white dark:bg-[#1E182D] border border-[#EDE7FC] dark:border-[#2D2442] rounded-2xl transition hover:scale-[1.05] group active:scale-[0.95] hover:shadow-xl"
+            className="flex flex-col items-center justify-center py-5 px-1 bg-white dark:bg-[#1C172C] border border-slate-200/70 dark:border-white/[0.07] rounded-2xl transition hover:scale-[1.03] group active:scale-[0.97] shadow-apple"
             id="quick-access-shared"
           >
-            <div className="w-10 h-10 bg-fuchsia-50 dark:bg-fuchsia-950/20 text-fuchsia-500 rounded-2xl flex items-center justify-center mb-2 text-xl font-black">
+            <div className="w-10 h-10 bg-pink-500/10 dark:bg-pink-500/15 text-pink-500 rounded-2xl flex items-center justify-center mb-2 text-xl font-black">
               🤝
             </div>
-            <span className="text-[10px] font-black text-[#1D1533] dark:text-white uppercase tracking-tighter">Compartido</span>
+            <span className="text-[10px] font-black text-slate-800 dark:text-white uppercase tracking-tighter">Compartido</span>
           </button>
         </div>
       </div>
@@ -609,23 +609,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* FEATURE 3: GASTOS HORMIGA WIDGET */}
       {detectedAnts.length > 0 && (
         <div className="flex flex-col space-y-3 animate-fade-in" id="micro-spending-section">
-          <h3 className="font-plus font-bold text-sm text-[#1D1533] dark:text-white flex items-center gap-1.5 title-underline">
+          <h3 className="font-plus font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5 title-underline">
             <span>🐜</span> Gastos Hormiga Detectados
           </h3>
-          <div className="bg-white dark:bg-[#1E182D] border border-[#EDE7FC] dark:border-[#2D2442] rounded-3xl p-5 space-y-3.5 shadow-sm">
-            <p className="text-[11px] text-slate-400 font-medium leading-relaxed">
+          <div className="bg-white dark:bg-[#1C172C] border border-slate-200/70 dark:border-white/[0.07] rounded-3xl p-5 space-y-3.5 shadow-apple">
+            <p className="text-[11px] text-slate-500 dark:text-[#9B96B0] font-medium leading-relaxed">
               Hemos identificado pequeños gastos recurrentes de bajo monto que podrían estar afectando tu capacidad de ahorro silenciosamente:
             </p>
             <div className="space-y-3">
               {detectedAnts.map((ant, index) => (
-                <div key={index} className="flex flex-col space-y-1 bg-amber-50/25 border border-amber-100/50 p-3.5 rounded-2xl">
-                  <div className="flex justify-between items-center text-xs font-bold text-[#1D1533] dark:text-white">
+                <div key={index} className="flex flex-col space-y-1 bg-amber-500/10 dark:bg-amber-500/10 border border-amber-500/20 p-3.5 rounded-2xl">
+                  <div className="flex justify-between items-center text-xs font-bold text-slate-900 dark:text-white">
                     <span className="capitalize">{ant.name}</span>
-                    <span className="tabular text-orange-600 font-extrabold">{formatMoney(ant.weeklySum)} esta sem.</span>
+                    <span className="tabular text-amber-600 dark:text-amber-400 font-extrabold">{formatMoney(ant.weeklySum)} esta sem.</span>
                   </div>
-                  <div className="flex justify-between items-center text-[10px] text-[#7A7191] dark:text-[#A89FBF] font-semibold mt-1">
+                  <div className="flex justify-between items-center text-[10px] text-slate-500 dark:text-[#9B96B0] font-semibold mt-1">
                     <span>Frecuencia: {ant.count} veces por semana</span>
-                    <span>Acumulado mes: <strong className="font-extrabold text-[#1D1533] dark:text-white">{formatMoney(ant.monthlyAccumSum)}</strong></span>
+                    <span>Acumulado mes: <strong className="font-extrabold text-slate-900 dark:text-white">{formatMoney(ant.monthlyAccumSum)}</strong></span>
                   </div>
                 </div>
               ))}
@@ -638,8 +638,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {categorySliderData.length > 0 && (
         <div className="flex flex-col space-y-3" id="categories-slider-section">
           <div className="flex justify-between items-center">
-            <h3 className="font-plus font-bold text-sm text-[#1D1533] dark:text-white title-underline">Gastos por Categoría</h3>
-            <span className="text-xs font-bold text-[#6C4CF1] cursor-pointer" onClick={() => onNavigateTo("statistics")}>
+            <h3 className="font-plus font-bold text-sm text-slate-900 dark:text-white title-underline">Gastos por Categoría</h3>
+            <span className="text-xs font-bold text-[#6B4EF9] dark:text-[#8C6FF7] cursor-pointer" onClick={() => onNavigateTo("statistics")}>
               Ver todo
             </span>
           </div>
@@ -652,32 +652,32 @@ export const HomeView: React.FC<HomeViewProps> = ({
               return (
                 <div
                   key={cat.id}
-                  className="flex-shrink-0 snap-start glass dark:bg-[#1E182D]/40 rounded-[24px] p-4 w-34 flex flex-col items-start justify-between space-y-4 shadow-apple border-none transition-transform active:scale-95 cursor-pointer"
+                  className="flex-shrink-0 snap-start bg-white dark:bg-[#1C172C] border border-slate-200/70 dark:border-white/[0.07] rounded-[24px] p-4 w-34 flex flex-col items-start justify-between space-y-4 shadow-apple transition-transform active:scale-95 cursor-pointer"
                 >
                   <div className="flex justify-between items-start w-full">
                     <div
-                      className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-lg"
+                      className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-md"
                       style={{ 
                         background: `linear-gradient(135deg, ${cat.color} 0%, ${cat.color}CC 100%)`,
-                        boxShadow: `0 8px 16px -4px ${cat.color}40`
+                        boxShadow: `0 6px 14px -3px ${cat.color}40`
                       }}
                     >
                       {getCategoryIcon(cat.id, "gasto")}
                     </div>
-                    <div className="text-[10px] font-black text-slate-300 dark:text-slate-500 tabular">
+                    <div className="text-[10px] font-black text-slate-400 dark:text-slate-400 tabular">
                       {percentage.toFixed(0)}%
                     </div>
                   </div>
                   
                   <div className="flex flex-col space-y-0.5">
-                    <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-widest">{cat.name}</span>
-                    <span className="text-sm font-black text-[#1D1533] dark:text-white tabular tracking-tight">
+                    <span className="text-[9px] text-slate-400 dark:text-[#9B96B0] font-bold uppercase tracking-widest">{cat.name}</span>
+                    <span className="text-sm font-black text-slate-900 dark:text-white tabular tracking-tight">
                       {formatMoney(cat.amount)}
                     </span>
                   </div>
 
                   {/* Minimalist progress bar */}
-                  <div className="w-full h-1 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
+                  <div className="w-full h-1 bg-slate-100 dark:bg-white/[0.08] rounded-full overflow-hidden">
                     <div 
                       className="h-full rounded-full transition-all duration-1000"
                       style={{ 
@@ -696,23 +696,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* 5. Recent Movements List */}
       <div className="flex flex-col space-y-3" id="recent-movements-section">
         <div className="flex justify-between items-center">
-          <h4 className="font-plus font-bold text-sm text-[#1D1533] dark:text-white title-underline">Movimientos Recientes</h4>
-          <span className="text-[#6C4CF1] text-[10px] font-bold cursor-pointer" onClick={() => onNavigateTo("statistics")}>
+          <h4 className="font-plus font-bold text-sm text-slate-900 dark:text-white title-underline">Movimientos Recientes</h4>
+          <span className="text-[#6B4EF9] dark:text-[#8C6FF7] text-[10px] font-bold cursor-pointer" onClick={() => onNavigateTo("statistics")}>
             Ver todos
           </span>
         </div>
 
         {movements.length === 0 ? (
           <div
-            className="bg-white dark:bg-[#1E182D] border border-dashed border-[#EDE7FC] dark:border-[#2D2442] rounded-2xl p-8 flex flex-col items-center justify-center text-center space-y-3"
+            className="bg-white dark:bg-[#1C172C] border border-dashed border-slate-200 dark:border-white/10 rounded-2xl p-8 flex flex-col items-center justify-center text-center space-y-3"
             id="empty-movements-state"
           >
-            <div className="w-12 h-12 rounded-full bg-[#EDE7FC] text-[#6C4CF1] flex items-center justify-center">
+            <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-white/10 text-[#6B4EF9] dark:text-[#8C6FF7] flex items-center justify-center">
               <Plus className="w-6 h-6" />
             </div>
             <div className="flex flex-col">
-              <h4 className="text-sm font-bold text-[#1D1533] dark:text-white title-underline">No hay movimientos registrados</h4>
-              <p className="text-xs text-slate-400 mt-1 max-w-[240px] mx-auto font-medium">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white title-underline">No hay movimientos registrados</h4>
+              <p className="text-xs text-slate-400 dark:text-[#9B96B0] mt-1 max-w-[240px] mx-auto font-medium">
                 Tu historial está vacío. Presiona el botón flotante "+" abajo para añadir tu primer ingreso o gasto.
               </p>
             </div>
@@ -727,7 +727,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               return (
                 <div
                   key={m.id}
-                  className="glass dark:bg-[#1E182D]/40 rounded-2xl p-3 flex items-center justify-between shadow-apple border-none transition-all active:scale-98"
+                  className="bg-white dark:bg-[#1C172C] border border-slate-200/70 dark:border-white/[0.07] rounded-2xl p-3 flex items-center justify-between shadow-apple transition-all active:scale-98"
                 >
                   <div className="flex items-center space-x-3">
                     <div
@@ -737,15 +737,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       {getCategoryIcon(m.category, m.type)}
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-xs font-bold text-[#1D1533] dark:text-white line-clamp-1">
+                      <span className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">
                         {m.merchant || "Sin descripción"}
                       </span>
                       <div className="flex items-center space-x-1.5 mt-0.5">
-                        <span className="text-[10px] font-medium text-[#7A7191] dark:text-[#A89FBF]">
+                        <span className="text-[10px] font-medium text-slate-500 dark:text-[#9B96B0]">
                           {catName}
                         </span>
-                        <span className="text-[10px] text-slate-300">•</span>
-                        <span className="text-[10px] text-[#7A7191] dark:text-[#A89FBF]">
+                        <span className="text-[10px] text-slate-300 dark:text-slate-600">•</span>
+                        <span className="text-[10px] text-slate-500 dark:text-[#9B96B0]">
                           {m.date}
                         </span>
                       </div>
@@ -754,7 +754,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
                   <span
                     className={`font-plus font-bold text-xs tabular shrink-0 ${
-                      isIncome ? "text-[#3FCF8E]" : "text-[#1D1533] dark:text-white"
+                      isIncome ? "text-emerald-500 dark:text-emerald-400" : "text-slate-900 dark:text-white"
                     }`}
                   >
                     {isIncome ? "+" : "-"} {formatMoney(m.amount)}

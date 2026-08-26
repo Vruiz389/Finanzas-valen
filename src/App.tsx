@@ -250,16 +250,16 @@ export default function App() {
 
   return (
     <div
-      className="min-h-screen bg-[#C2B2F0] dark:bg-[#0F0C16] flex flex-col items-center justify-center p-0 sm:p-4 select-none font-plus text-[#1D1533] dark:text-white"
-      style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif" }}
+      className="min-h-screen bg-[#E8EBF2] dark:bg-[#090710] flex flex-col items-center justify-center p-0 sm:p-4 select-none font-plus text-slate-900 dark:text-white"
+      style={{ fontFamily: "'Poppins', sans-serif" }}
       id="app-root-wrapper"
     >
       {/* Dynamic Ambient Background Elements */}
-      <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-violet-200/40 dark:from-violet-900/40 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-200/30 dark:from-purple-950/25 via-transparent to-transparent pointer-events-none" />
 
       {/* Main smartphone body emulator / canvas container */}
       <div
-        className="w-full max-w-md bg-[#EDE9FC] dark:bg-[#15101E] sm:rounded-[40px] sm:shadow-2xl sm:shadow-indigo-950/15 sm:border-8 sm:border-slate-800 flex flex-col relative overflow-hidden h-screen sm:h-[840px]"
+        className="w-full max-w-md bg-[#F8F9FC] dark:bg-[#13111C] sm:rounded-[40px] sm:shadow-2xl sm:shadow-slate-950/20 sm:border-[7px] sm:border-slate-800 dark:sm:border-[#231F33] flex flex-col relative overflow-hidden h-screen sm:h-[840px]"
         id="phone-frame"
       >
         {/* Toast confirmations for save/update actions across the app */}
@@ -708,7 +708,7 @@ export default function App() {
                   animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
                   exit={{ opacity: 0, y: 20, scale: 0.9, filter: "blur(10px)" }}
                   transition={{ duration: 0.4, type: "spring", bounce: 0.4 }}
-                  className="bg-white/95 dark:bg-[#1E182D]/95 backdrop-blur-2xl border border-[#EDE7FC] dark:border-[#2D2442] p-2 rounded-[2rem] flex flex-col gap-2 mb-4 shadow-2xl pointer-events-auto"
+                  className="bg-white/95 dark:bg-[#1A1629]/95 backdrop-blur-2xl border border-slate-200/70 dark:border-white/10 p-2 rounded-[2rem] flex flex-col gap-2 mb-4 shadow-2xl shadow-slate-900/10 dark:shadow-black/60 pointer-events-auto"
                 >
                   {[
                     { id: "inicio", icon: Home, label: "Inicio" },
@@ -732,8 +732,8 @@ export default function App() {
                       }}
                       className={`w-14 h-14 rounded-full flex items-center justify-center relative group transition-colors ${
                         activeTab === item.id && activeModal === "none"
-                          ? "bg-[#6C4CF1]/10 text-[#6C4CF1]"
-                          : "text-[#7A7191] dark:text-[#A89FBF] hover:bg-slate-50 dark:hover:bg-[#251D38]"
+                          ? "bg-[#6B4EF9]/10 text-[#6B4EF9] dark:bg-[#6B4EF9]/25 dark:text-[#8C6FF7]"
+                          : "text-slate-500 dark:text-[#9B96B0] hover:bg-slate-100 dark:hover:bg-white/[0.06]"
                       }`}
                     >
                       <item.icon className={`w-6 h-6 ${activeTab === item.id ? "stroke-[2.5]" : "stroke-[2]"}`} />
@@ -741,22 +741,22 @@ export default function App() {
                       {/* Floating Label (Visible on hover or if active) */}
                       <div className="absolute right-full mr-3 pointer-events-none opacity-0 group-hover:opacity-100 group-active:opacity-100 transition-opacity">
                         <motion.div 
-                          className="bg-white dark:bg-[#1E182D] border border-[#EDE7FC] dark:border-[#2D2442] px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap"
+                          className="bg-white dark:bg-[#1A1629] border border-slate-200/70 dark:border-white/10 px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap"
                         >
-                          <span className="text-xs font-black text-[#1D1533] dark:text-white font-plus tracking-tight">{item.label}</span>
+                          <span className="text-xs font-black text-slate-800 dark:text-white font-plus tracking-tight">{item.label}</span>
                         </motion.div>
                       </div>
 
                       {activeTab === item.id && activeModal === "none" && (
                         <motion.div
                           layoutId="navVerticalDot"
-                          className="w-1.5 h-1.5 rounded-full bg-[#6C4CF1] absolute right-1 top-1/2 -translate-y-1/2"
+                          className="w-1.5 h-1.5 rounded-full bg-[#6B4EF9] absolute right-1.5 top-1/2 -translate-y-1/2"
                         />
                       )}
                     </motion.button>
                   ))}
 
-                  <div className="w-10 h-px bg-[#EDE7FC] dark:bg-[#2D2442] mx-auto my-1" />
+                  <div className="w-10 h-px bg-slate-200/70 dark:bg-white/10 mx-auto my-1" />
 
                   <motion.button
                     initial={{ opacity: 0, x: 20 }}
@@ -767,7 +767,7 @@ export default function App() {
                       setActiveModal("agregar");
                       setIsNavOpen(false);
                     }}
-                    className="w-14 h-14 rounded-full bg-gradient-to-tr from-[#6C4CF1] to-[#FF9142] text-white flex items-center justify-center shadow-lg shadow-indigo-950/20 active:scale-95 transition"
+                    className="w-14 h-14 rounded-full bg-gradient-to-tr from-[#6B4EF9] to-[#8C6FF7] text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 active:scale-95 transition"
                     title="Agregar Movimiento"
                   >
                     <Plus className="w-7 h-7 stroke-[2.5]" />
@@ -779,7 +779,7 @@ export default function App() {
             <motion.button
               whileTap={{ scale: 0.9 }}
               onClick={() => setIsNavOpen(!isNavOpen)}
-              className="w-16 h-16 bg-[#1D1533] dark:bg-white text-white dark:text-[#1D1533] rounded-full flex items-center justify-center shadow-[0_10px_40px_-10px_rgba(0,0,0,0.3)] pointer-events-auto"
+              className="w-16 h-16 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full flex items-center justify-center shadow-[0_8px_30px_rgba(0,0,0,0.18)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)] pointer-events-auto"
             >
               <motion.div
                 animate={{ rotate: isNavOpen ? 90 : 0 }}
