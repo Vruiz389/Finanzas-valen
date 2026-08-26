@@ -1,0 +1,66 @@
+{
+  "collections": [
+    {
+      "name": "users",
+      "description": "User profiles and app settings",
+      "fields": [
+        { "name": "email", "type": "string" },
+        { "name": "displayName", "type": "string" },
+        { "name": "currencyCode", "type": "string" },
+        { "name": "monthlyGoal", "type": "number" },
+        { "name": "theme", "type": "string" },
+        { "name": "isDiscreetMode", "type": "boolean" },
+        { "name": "isPremium", "type": "boolean" },
+        { "name": "createdAt", "type": "timestamp" }
+      ]
+    },
+    {
+      "name": "movements",
+      "description": "Financial movements (expenses and income)",
+      "fields": [
+        { "name": "userId", "type": "string" },
+        { "name": "type", "type": "string" },
+        { "name": "merchant", "type": "string" },
+        { "name": "amount", "type": "number" },
+        { "name": "category", "type": "string" },
+        { "name": "date", "type": "string" },
+        { "name": "note", "type": "string" }
+      ]
+    },
+    {
+      "name": "pockets",
+      "description": "Savings pockets",
+      "fields": [
+        { "name": "userId", "type": "string" },
+        { "name": "name", "type": "string" },
+        { "name": "targetAmount", "type": "number" },
+        { "name": "savedAmount", "type": "number" },
+        { "name": "color", "type": "string" }
+      ]
+    },
+    {
+      "name": "debts",
+      "description": "User debts",
+      "fields": [
+        { "name": "userId", "type": "string" },
+        { "name": "name", "type": "string" },
+        { "name": "type", "type": "string" },
+        { "name": "totalAmount", "type": "number" },
+        { "name": "currentBalance", "type": "number" },
+        { "name": "dueDate", "type": "string" },
+        { "name": "color", "type": "string" }
+      ]
+    },
+    {
+      "name": "invoices",
+      "description": "Recurring invoices or bills",
+      "fields": [
+        { "name": "userId", "type": "string" },
+        { "name": "name", "type": "string" },
+        { "name": "amount", "type": "number" },
+        { "name": "dueDate", "type": "string" },
+        { "name": "status", "type": "string" }
+      ]
+    }
+  ]
+}

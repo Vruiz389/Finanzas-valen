@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Rules for user profiles
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // Rules for movements
+    match /movements/{movementId} {
+      allow read, write: if isSignedIn() && isOwner(resource.data.userId || request.resource.data.userId);
+    }
+
+    // Rules for pockets
+    match /pockets/{pocketId} {
+      allow read, write: if isSignedIn() && isOwner(resource.data.userId || request.resource.data.userId);
+    }
+
+    // Rules for debts
+    match /debts/{debtId} {
+      allow read, write: if isSignedIn() && isOwner(resource.data.userId || request.resource.data.userId);
+    }
+
+    // Rules for invoices
+    match /invoices/{invoiceId} {
+      allow read, write: if isSignedIn() && isOwner(resource.data.userId || request.resource.data.userId);
+    }
+  }
+}

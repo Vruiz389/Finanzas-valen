@@ -1,0 +1,130 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-plus: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    @apply font-sans antialiased text-slate-900 bg-slate-50 dark:bg-[#0F0A1E] dark:text-white;
+    letter-spacing: -0.015em;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply tracking-tight font-black;
+  }
+}
+
+/* Vibrant Palette custom utilities */
+.font-plus {
+  font-family: 'Poppins', sans-serif;
+}
+.font-inter {
+  font-family: 'Poppins', sans-serif;
+}
+.grad-primary {
+  background: linear-gradient(135deg, #6C4CF1 0%, #4B2FD6 100%);
+}
+.grad-accent {
+  background: linear-gradient(135deg, #6C4CF1 0%, #FF9142 100%);
+}
+.shadow-app {
+  box-shadow: 0 10px 30px -5px rgba(108, 76, 241, 0.08);
+}
+.shadow-apple {
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+}
+.glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+.dark .glass {
+  background: rgba(30, 24, 45, 0.65);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.title-underline {
+  @apply relative inline-block pb-1.5;
+}
+.title-underline::after {
+  content: '';
+  @apply absolute bottom-0 left-0 w-1/3 h-0.5 bg-[#6C4CF1] rounded-full transition-all duration-500 ease-out;
+}
+.title-underline:hover::after {
+  @apply w-2/3;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom CSS class to hide scrollbars for horizontal categories sliders */
+.scrollbar-none {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none; /* Chrome, Safari and Opera */
+}
+
+/* Custom rounded inputs styling */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: invert(0.3);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  background: #6C4CF1;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(108, 76, 241, 0.3);
+}
+
+/* Shared motion utilities used across the app for a more alive, intuitive feel */
+@keyframes shakeField {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+.animate-shake {
+  animation: shakeField 0.5s;
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.85); }
+  70% { transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.animate-pop-in {
+  animation: popIn 0.3s ease-out both;
+}
+
+@keyframes fadeUpStagger {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+  animation: fadeUpStagger 0.35s ease-out both;
+}
+
+/* Smooth, consistent transitions on interactive elements app-wide */
+button, input, select, textarea, a {
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+button:active {
+  transform: scale(0.97);
+}
+
+/* Invalid field feedback (paired with aria-invalid set from React) */
+input[aria-invalid="true"], textarea[aria-invalid="true"] {
+  box-shadow: 0 0 0 1.5px #FF6B6B !important;
+}
